@@ -1,6 +1,7 @@
 #include <std_include.hpp>
 
 #include <curl/curl.h>
+#include <utils/string.hpp>
 
 #include <loader/component_loader.hpp>
 #include <loader/loader.hpp>
@@ -51,7 +52,7 @@ bool restart_app_if_necessary_stub() {
   if (steam_path.empty() ||
       !utils::io::file_exists(steam_path + "/steam.exe")) {
     game::show_error(
-        "Steam must be installed for the game to run. Please install Steam!");
+        "\350\277\220\350\241\214\346\270\270\346\210\217\351\234\200\350\246\201\345\256\211\350\243\205 Steam\357\274\214\350\257\267\345\205\210\345\256\211\350\243\205 Steam\357\274\201");
     ShellExecuteA(nullptr, "open", "https://store.steampowered.com/about/",
                   nullptr, nullptr, SW_SHOWNORMAL);
     TerminateProcess(GetCurrentProcess(), 1);
@@ -236,8 +237,7 @@ void close_running_client_binary_processes() {
         OpenProcess(PROCESS_TERMINATE | SYNCHRONIZE, FALSE, pid);
     if (process == nullptr) {
       throw std::runtime_error(
-          "Failed to access the running BlackOps3.exe process before "
-          "installing the patch.");
+          "\345\256\211\350\243\205\350\241\245\344\270\201\345\211\215\346\227\240\346\263\225\350\256\277\351\227\256\350\277\220\350\241\214\344\270\255\347\232\204 BlackOps3.exe \350\277\233\347\250\213\343\200\202");
     }
 
     auto _ = gsl_lite::finally([&]() { CloseHandle(process); });
@@ -245,56 +245,43 @@ void close_running_client_binary_processes() {
     if (TerminateProcess(process, 0) == 0) {
       const DWORD error = GetLastError();
       throw std::runtime_error(
-          std::string("Failed to close the running BlackOps3.exe process "
-                      "before installing the patch (error ") +
+          std::string("\345\256\211\350\243\205\350\241\245\344\270\201\345\211\215\346\227\240\346\263\225\345\205\263\351\227\255\350\277\220\350\241\214\344\270\255\347\232\204 BlackOps3.exe \350\277\233\347\250\213\357\274\210\351\224\231\350\257\257 ") +
           std::to_string(error) + ").");
     }
 
     const DWORD wait_result = WaitForSingleObject(process, 15000);
     if (wait_result != WAIT_OBJECT_0) {
       throw std::runtime_error(
-          "BlackOps3.exe did not close in time for the patch install.");
+          "BlackOps3.exe \346\234\252\345\217\212\346\227\266\345\205\263\351\227\255\357\274\214\346\227\240\346\263\225\345\256\211\350\243\205\350\241\245\344\270\201\343\200\202");
     }
   }
 }
 
 constexpr const char MANUAL_CLIENT_PATCH_MESSAGE[] =
-    "Incompatible game version detected:\n"
-    "The installed BlackOps3.exe version is not compatible with this "
-    "BOIII build.\n"
-    "This usually happens because Black Ops 3 was updated and BOIII "
-    "needs the older compatible BlackOps3.exe version.\n"
-    "To fix this, download the compatible BlackOps3.exe and replace the "
-    "one in your game directory.\n"
-    "You can find a download link under Settings => Patches.";
+    "\346\243\200\346\265\213\345\210\260\344\270\215\345\205\274\345\256\271\347\232\204\346\270\270\346\210\217\347\211\210\346\234\254\357\274\232\n\345\267\262\345\256\211\350\243\205\347\232\204 BlackOps3.exe \347\211\210\346\234\254\344\270\216\346\255\244 BOIII \346\236\204\345\273\272\344\270\215\345\205\274\345\256\271\343\200\202\n\351\200\232\345\270\270\346\230\257\345\233\240\344\270\272\343\200\212\351\273\221\350\211\262\350\241\214\345\212\250 3\343\200\213\350\242\253\346\233\264\346\226\260\344\272\206\357\274\214\350\200\214 BOIII \351\234\200\350\246\201\350\276\203\346\227\247\347\232\204\345\205\274\345\256\271\347\211\210 BlackOps3.exe\343\200\202\n\344\277\256\345\244\215\346\226\271\346\263\225\357\274\232\344\270\213\350\275\275\345\205\274\345\256\271\347\232\204 BlackOps3.exe \345\271\266\346\233\277\346\215\242\346\270\270\346\210\217\347\233\256\345\275\225\344\270\255\347\232\204\346\226\207\344\273\266\343\200\202\n\344\275\240\345\217\257\344\273\245\345\234\250 \350\256\276\347\275\256 => \350\241\245\344\270\201 \344\270\255\346\211\276\345\210\260\344\270\213\350\275\275\351\223\276\346\216\245\343\200\202";
 
 std::string get_client_patch_prompt_message(const client_binary_state /*state*/,
                                             const bool close_running_game) {
   const char *close_message =
       close_running_game
-          ? "\n\nBlack Ops 3 is already running. BOIII will close it when "
-            "the patch is ready, then continue launch."
+          ? "\n\nBlack Ops 3 \345\267\262\345\234\250\350\277\220\350\241\214\343\200\202\350\241\245\344\270\201\345\207\206\345\244\207\345\245\275\345\220\216 BOIII \344\274\232\345\205\263\351\227\255\345\256\203\357\274\214\347\204\266\345\220\216\347\273\247\347\273\255\345\220\257\345\212\250\343\200\202"
           : "";
 
   return std::string(
-             "The installed BlackOps3.exe version is not compatible with "
-             "this BOIII build.\n\n"
-             "This usually means Black Ops 3 was updated and BOIII needs "
-             "the older compatible BlackOps3.exe version.\n\n"
-             "BOIII can download and install the compatible BlackOps3.exe "
-             "automatically before launch.") +
+             "\345\267\262\345\256\211\350\243\205\347\232\204 BlackOps3.exe \347\211\210\346\234\254\344\270\216\346\255\244 BOIII \346\236\204\345\273\272\344\270\215\345\205\274\345\256\271\343\200\202\n\n\351\200\232\345\270\270\346\230\257\345\233\240\344\270\272\343\200\212\351\273\221\350\211\262\350\241\214\345\212\250 3\343\200\213\350\242\253\346\233\264\346\226\260\344\272\206\357\274\214\350\200\214 BOIII \351\234\200\350\246\201\350\276\203\346\227\247\347\232\204\345\205\274\345\256\271\347\211\210 BlackOps3.exe\343\200\202\n\nBOIII \345\217\257\344\273\245\345\234\250\345\220\257\345\212\250\345\211\215\350\207\252\345\212\250\344\270\213\350\275\275\345\271\266\345\256\211\350\243\205\345\205\274\345\256\271\347\232\204 BlackOps3.exe\343\200\202") +
          close_message +
-         "\n\nPress OK to download or cancel to attempt to proceed with "
-         "current BlackOps3.exe.";
+         "\n\n\347\202\271\345\207\273\343\200\214\347\241\256\345\256\232\343\200\215\344\270\213\350\275\275\357\274\214\346\210\226\347\202\271\345\207\273\343\200\214\345\217\226\346\266\210\343\200\215\345\260\235\350\257\225\347\224\250\345\275\223\345\211\215\347\232\204 BlackOps3.exe \347\273\247\347\273\255\343\200\202";
 }
 
 bool prompt_to_install_client_patch(const client_binary_state state,
                                     const bool close_running_game) {
   return !game::is_headless() &&
-         MessageBoxA(
+         MessageBoxW(
              nullptr,
-             get_client_patch_prompt_message(state, close_running_game).c_str(),
-             "BOIII Patch Installer",
+             utils::string::utf8_to_wide(
+                 get_client_patch_prompt_message(state, close_running_game))
+                 .c_str(),
+             L"BOIII \u8865\u4e01\u5b89\u88c5\u5668",
              MB_OKCANCEL | MB_ICONQUESTION | MB_SETFOREGROUND | MB_TOPMOST) ==
              IDOK;
 }
@@ -320,9 +307,9 @@ void install_supported_client_binary(
     const std::string_view &url, const std::filesystem::path &client_binary,
     const bool allow_close_running_client_binary) {
   utils::progress_ui progress(false);
-  progress.set_title("BOIII Patch Installer");
-  progress.set_line(1, "Downloading compatible BlackOps3.exe...");
-  progress.set_line(2, "Preparing download...");
+  progress.set_title("BOIII \350\241\245\344\270\201\345\256\211\350\243\205\345\231\250");
+  progress.set_line(1, "\346\255\243\345\234\250\344\270\213\350\275\275\345\205\274\345\256\271\347\232\204 BlackOps3.exe...");
+  progress.set_line(2, "\346\255\243\345\234\250\345\207\206\345\244\207\344\270\213\350\275\275...");
   progress.show(true);
 
   const std::filesystem::path temp_binary =
@@ -335,8 +322,7 @@ void install_supported_client_binary(
 
   std::ofstream temp_stream(temp_binary, std::ios::binary | std::ios::trunc);
   if (!temp_stream.is_open()) {
-    throw std::runtime_error("Failed to create the temporary patch file in "
-                             "your game directory.");
+    throw std::runtime_error("\346\227\240\346\263\225\345\234\250\346\270\270\346\210\217\347\233\256\345\275\225\344\270\255\345\210\233\345\273\272\344\270\264\346\227\266\350\241\245\344\270\201\346\226\207\344\273\266\343\200\202");
   }
 
   std::chrono::steady_clock::time_point last_progress_update =
@@ -378,7 +364,7 @@ void install_supported_client_binary(
         temp_stream.write(data, static_cast<std::streamsize>(size));
         if (!temp_stream || !temp_stream.is_open()) {
           throw std::runtime_error(
-              "Failed while writing the downloaded BlackOps3.exe patch.");
+              "\345\206\231\345\205\245\345\267\262\344\270\213\350\275\275\347\232\204 BlackOps3.exe \350\241\245\344\270\201\346\227\266\345\244\261\350\264\245\343\200\202");
         }
       });
 
@@ -390,14 +376,13 @@ void install_supported_client_binary(
   }
 
   if (curl_code != CURLE_OK) {
-    throw std::runtime_error("Failed to download the compatible BlackOps3.exe "
-                             "patch. Please try again later.");
+    throw std::runtime_error("\344\270\213\350\275\275\345\205\274\345\256\271\347\232\204 BlackOps3.exe \350\241\245\344\270\201\345\244\261\350\264\245\357\274\214\350\257\267\347\250\215\345\220\216\345\206\215\350\257\225\343\200\202");
   }
 
   progress.set_marquee(false);
   progress.set_progress(latest_total_size > 0 ? latest_total_size : 1,
                         latest_total_size > 0 ? latest_total_size : 1);
-  progress.set_line(1, "Verifying downloaded BlackOps3.exe...");
+  progress.set_line(1, "\346\255\243\345\234\250\346\240\241\351\252\214\345\267\262\344\270\213\350\275\275\347\232\204 BlackOps3.exe...");
   progress.set_line(2, temp_binary.filename().string());
 
   const std::optional<uint32_t> downloaded_checksum =
@@ -405,19 +390,17 @@ void install_supported_client_binary(
   if (!has_expected_client_patch_hash(temp_binary) || !downloaded_checksum ||
       *downloaded_checksum != SUPPORTED_CLIENT_CHECKSUM) {
     throw std::runtime_error(
-        "The downloaded BlackOps3.exe patch did not match the BOIII-"
-        "compatible version that this build expects.");
+        "\344\270\213\350\275\275\347\232\204 BlackOps3.exe \350\241\245\344\270\201\344\270\216\346\255\244 BOIII \347\211\210\346\234\254\346\234\237\346\234\233\347\232\204\345\205\274\345\256\271\347\211\210\346\234\254\344\270\215\347\254\246\343\200\202");
   }
 
   if (is_client_binary_process_running()) {
     if (!allow_close_running_client_binary) {
       throw std::runtime_error(
-          "Black Ops 3 is still running, so BOIII cannot replace "
-          "BlackOps3.exe.");
+          "Black Ops 3 \344\273\215\345\234\250\350\277\220\350\241\214\357\274\214BOIII \346\227\240\346\263\225\346\233\277\346\215\242 BlackOps3.exe\343\200\202");
     }
 
-    progress.set_line(1, "Closing running BlackOps3.exe...");
-    progress.set_line(2, "Waiting for Black Ops 3 to exit...");
+    progress.set_line(1, "\346\255\243\345\234\250\345\205\263\351\227\255\350\277\220\350\241\214\344\270\255\347\232\204 BlackOps3.exe...");
+    progress.set_line(2, "\346\255\243\345\234\250\347\255\211\345\276\205 Black Ops 3 \351\200\200\345\207\272...");
     close_running_client_binary_processes();
   }
 
@@ -426,8 +409,7 @@ void install_supported_client_binary(
       client_binary.wstring().c_str(), backup_binary.wstring().c_str(),
       MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
   if (!moved_original) {
-    throw std::runtime_error("Failed to move your current BlackOps3.exe out of "
-                             "the way before installing the patch.");
+    throw std::runtime_error("\345\256\211\350\243\205\350\241\245\344\270\201\345\211\215\357\274\214\346\227\240\346\263\225\347\247\273\345\274\200\345\275\223\345\211\215\347\232\204 BlackOps3.exe\343\200\202");
   }
 
   bool installed = false;
@@ -439,28 +421,27 @@ void install_supported_client_binary(
     }
   });
 
-  progress.set_line(1, "Replacing BlackOps3.exe...");
+  progress.set_line(1, "\346\255\243\345\234\250\346\233\277\346\215\242 BlackOps3.exe...");
   progress.set_line(2, client_binary.string());
 
   if (MoveFileExW(temp_binary.wstring().c_str(),
                   client_binary.wstring().c_str(),
                   MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) == 0) {
     throw std::runtime_error(
-        "Failed to replace BlackOps3.exe with the downloaded patch.");
+        "\346\227\240\346\263\225\347\224\250\344\270\213\350\275\275\347\232\204\350\241\245\344\270\201\346\233\277\346\215\242 BlackOps3.exe\343\200\202");
   }
 
   const client_binary_state installed_state =
       classify_client_binary(client_binary);
   if (installed_state != client_binary_state::supported) {
-    throw std::runtime_error("BlackOps3.exe was replaced, but the new file is "
-                             "still not compatible with this BOIII build.");
+    throw std::runtime_error("BlackOps3.exe \345\267\262\346\233\277\346\215\242\357\274\214\344\275\206\346\226\260\346\226\207\344\273\266\344\273\215\344\270\216\346\255\244 BOIII \347\211\210\346\234\254\344\270\215\345\205\274\345\256\271\343\200\202");
   }
 
   installed = true;
   utils::io::remove_file(backup_binary);
 
-  progress.set_line(1, "BlackOps3.exe updated successfully.");
-  progress.set_line(2, "Continuing launch...");
+  progress.set_line(1, "BlackOps3.exe \346\233\264\346\226\260\346\210\220\345\212\237\343\200\202");
+  progress.set_line(2, "\346\255\243\345\234\250\347\273\247\347\273\255\345\220\257\345\212\250...");
   std::this_thread::sleep_for(350ms);
 }
 
@@ -611,9 +592,9 @@ void validate_non_network_share() {
   const std::filesystem::path path = self.get_path().make_preferred();
   const std::wstring wpath = path.wstring();
   if (wpath.size() >= 2 && wpath[0] == L'\\' && wpath[1] == L'\\') {
-    throw std::runtime_error("You seem to be using a network share:\n\n" +
+    throw std::runtime_error("\344\275\240\344\274\274\344\271\216\346\255\243\345\234\250\344\275\277\347\224\250\347\275\221\347\273\234\345\205\261\344\272\253\357\274\232\n\n" +
                              path.string() +
-                             "\n\nNetwork shares are not supported!");
+                             "\n\n\344\270\215\346\224\257\346\214\201\347\275\221\347\273\234\345\205\261\344\272\253\357\274\201");
   }
 }
 
@@ -718,7 +699,7 @@ bool resolve_game_path() {
 
   bool path_set = false;
 
-  html_window setup_window("BOIII - Game Setup", 480, 300,
+  html_window setup_window("BOIII - \346\270\270\346\210\217\350\256\276\347\275\256", 480, 300,
                            WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU);
 
   std::mutex setup_folder_mutex;
@@ -753,7 +734,7 @@ bool resolve_game_path() {
               unsigned long opts = 0;
               pfd->GetOptions(&opts);
               pfd->SetOptions(opts | FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM);
-              pfd->SetTitle(L"Select your Black Ops 3 installation folder");
+              pfd->SetTitle(L"\351\200\211\346\213\251\344\275\240\347\232\204\343\200\212\351\273\221\350\211\262\350\241\214\345\212\250 3\343\200\213\345\256\211\350\243\205\347\233\256\345\275\225");
 
               hr = pfd->Show(nullptr);
               if (SUCCEEDED(hr)) {
@@ -943,14 +924,14 @@ bool launch_beta_server_if_needed() {
       }
 
       if (!utils::io::file_exists(target)) {
-        throw std::runtime_error("Failed to download the beta server binary");
+        throw std::runtime_error("\344\270\213\350\275\275\346\265\213\350\257\225\347\211\210\346\234\215\345\212\241\347\253\257\347\250\213\345\272\217\345\244\261\350\264\245");
       }
 
       int argument_count = 0;
       LPWSTR *arguments =
           CommandLineToArgvW(GetCommandLineW(), &argument_count);
       if (arguments == nullptr) {
-        throw std::runtime_error("Failed to read the server command line");
+        throw std::runtime_error("\350\257\273\345\217\226\346\234\215\345\212\241\347\253\257\345\221\275\344\273\244\350\241\214\345\244\261\350\264\245");
       }
 
       std::wstring command_line = quote_process_argument(target.wstring());
@@ -972,7 +953,7 @@ bool launch_beta_server_if_needed() {
                          nullptr, FALSE, creation_flags, nullptr,
                          working_directory.c_str(), &startup_info,
                          &process_info) == 0) {
-        throw std::runtime_error("Failed to launch the beta server binary");
+        throw std::runtime_error("\345\220\257\345\212\250\346\265\213\350\257\225\347\211\210\346\234\215\345\212\241\347\253\257\347\250\213\345\272\217\345\244\261\350\264\245");
       }
 
       CloseHandle(process_info.hThread);
@@ -1046,9 +1027,7 @@ int main(int argc, char *argv[]) {
         const std::string data_path_str =
             game::get_data_path().generic_string();
         const char *err = utils::string::va(
-            "Missing required data in %s; Initial data download has failed. "
-            "BOIII needs an active internet connection "
-            "for the first time you launch it.",
+            "\347\274\272\345\260\221\345\277\205\351\234\200\347\232\204\346\225\260\346\215\256\357\274\210\344\275\215\344\272\216 %s\357\274\211\357\274\233\351\246\226\346\254\241\346\225\260\346\215\256\344\270\213\350\275\275\345\244\261\350\264\245\343\200\202BOIII \351\246\226\346\254\241\345\220\257\345\212\250\346\227\266\351\234\200\350\246\201\350\201\224\347\275\221\343\200\202",
             data_path_str.c_str());
         throw std::runtime_error(err);
       }
@@ -1071,7 +1050,7 @@ int main(int argc, char *argv[]) {
 
       entry_point = load_process(is_server ? server_binary : client_binary);
       if (entry_point == nullptr) {
-        throw std::runtime_error("Unable to load binary into memory");
+        throw std::runtime_error("\346\227\240\346\263\225\345\260\206\347\250\213\345\272\217\345\212\240\350\275\275\345\210\260\345\206\205\345\255\230");
       }
 
       if (is_server != game::is_server()) {

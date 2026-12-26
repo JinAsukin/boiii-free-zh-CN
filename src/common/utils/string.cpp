@@ -247,4 +247,19 @@ std::string hexdump(uintptr_t ptr, size_t size) {
   return "";
 }
 
+std::wstring utf8_to_wide(const std::string &str) {
+  if (str.empty()) {
+    return {};
+  }
+  const int len = MultiByteToWideChar(CP_UTF8, 0, str.data(),
+                                      static_cast<int>(str.size()), nullptr, 0);
+  if (len <= 0) {
+    return {};
+  }
+  std::wstring result(static_cast<size_t>(len), L'\0');
+  MultiByteToWideChar(CP_UTF8, 0, str.data(), static_cast<int>(str.size()),
+                      result.data(), len);
+  return result;
+}
+
 } // namespace utils::string

@@ -40,6 +40,31 @@ utils::concurrency::container<confirm_state> confirm_{};
 LRESULT CALLBACK wndproc_stub(HWND hwnd, UINT msg, WPARAM wparam,
                               LPARAM lparam);
 
+// 加载系统中文字体（微软雅黑优先），否则 ImGui 默认字体无法显示汉字
+void load_cjk_font() {
+  auto &io = ImGui::GetIO();
+  const std::array<const char *, 4> candidates = {
+      "C:\\Windows\\Fonts\\msyh.ttc",
+      "C:\\Windows\\Fonts\\msyh.ttf",
+      "C:\\Windows\\Fonts\\simhei.ttf",
+      "C:\\Windows\\Fonts\\simsun.ttc",
+  };
+  for (const char *path : candidates) {
+    std::error_code ec;
+    if (!std::filesystem::exists(path, ec)) {
+      continue;
+    }
+    ImFontConfig cfg{};
+    cfg.FontNo = 0;
+    ImFont *font = io.Fonts->AddFontFromFileTTF(
+        path, 16.0f, &cfg, io.Fonts->GetGlyphRangesChineseFull());
+    if (font != nullptr) {
+      io.FontDefault = font;
+      return;
+    }
+  }
+}
+
 void apply_cod_theme() {
   auto &style = ImGui::GetStyle();
 
@@ -194,7 +219,7 @@ void render_confirmation() {
                         ImVec4(0.95f, 0.52f, 0.10f, 1.f));
   ImGui::PushStyleColor(ImGuiCol_ButtonActive,
                         ImVec4(0.70f, 0.35f, 0.04f, 1.f));
-  if (ImGui::Button("Yes", ImVec2(button_width, btn_h))) {
+  if (ImGui::Button("\346\230\257", ImVec2(button_width, btn_h))) {
     const auto cb = cstate.on_yes;
     confirm_.access([](confirm_state &s) { s = {}; });
     if (cb)
@@ -210,7 +235,7 @@ void render_confirmation() {
                         ImVec4(0.32f, 0.32f, 0.34f, 1.f));
   ImGui::PushStyleColor(ImGuiCol_ButtonActive,
                         ImVec4(0.16f, 0.16f, 0.18f, 1.f));
-  if (ImGui::Button("No", ImVec2(button_width, btn_h))) {
+  if (ImGui::Button("\345\220\246", ImVec2(button_width, btn_h))) {
     const auto no_cb = cstate.on_no;
     confirm_.access([](confirm_state &s) { s = {}; });
     if (no_cb)
@@ -240,7 +265,7 @@ void render() {
       ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoScrollbar |
       ImGuiWindowFlags_AlwaysAutoResize;
 
-  if (!ImGui::Begin("Downloading Content", nullptr, flags)) {
+  if (!ImGui::Begin("\346\255\243\345\234\250\344\270\213\350\275\275\345\206\205\345\256\271", nullptr, flags)) {
     ImGui::End();
     return;
   }
@@ -278,13 +303,13 @@ void render() {
     char overlay[32];
     snprintf(overlay, sizeof(overlay), "%.1f%%", pct * 100.f);
     ImGui::ProgressBar(pct, ImVec2(-1.f, 0.f), overlay);
-    ImGui::Text("%.2f MB downloaded", s.downloaded_bytes / 1048576.f);
+    ImGui::Text("\345\267\262\344\270\213\350\275\275 %.2f MB", s.downloaded_bytes / 1048576.f);
   } else {
     // Indeterminate — show "Preparing" or pulsing bar
     const float t = static_cast<float>(ImGui::GetTime());
-    const char *label = s.status_line.find("Preparing") != std::string::npos
-                            ? "Preparing..."
-                            : "Starting download...";
+    const char *label = s.status_line.find("\346\255\243\345\234\250\345\207\206\345\244\207") != std::string::npos
+                            ? "\346\255\243\345\234\250\345\207\206\345\244\207..."
+                            : "\346\255\243\345\234\250\345\274\200\345\247\213\344\270\213\350\275\275...";
     ImGui::ProgressBar(-1.f * (t - floorf(t)), ImVec2(-1.f, 0.f), label);
   }
 
@@ -298,18 +323,18 @@ void render() {
     const auto speed_str =
         workshop::human_readable_size(static_cast<std::uint64_t>(s.speed_bps)) +
         "/s";
-    ImGui::Text("Speed: %s", speed_str.c_str());
+    ImGui::Text("\351\200\237\345\272\246\357\274\232%s", speed_str.c_str());
     if (has_eta)
       ImGui::SameLine(0.f, 24.f);
   }
   if (has_eta) {
     if (s.eta_seconds >= 3600)
-      ImGui::Text("ETA: %dh %dm", s.eta_seconds / 3600,
+      ImGui::Text("\345\211\251\344\275\231\357\274\232%d \345\260\217\346\227\266 %d \345\210\206", s.eta_seconds / 3600,
                   (s.eta_seconds % 3600) / 60);
     else if (s.eta_seconds >= 60)
-      ImGui::Text("ETA: %dm %ds", s.eta_seconds / 60, s.eta_seconds % 60);
+      ImGui::Text("\345\211\251\344\275\231\357\274\232%d \345\210\206 %d \347\247\222", s.eta_seconds / 60, s.eta_seconds % 60);
     else
-      ImGui::Text("ETA: %ds", s.eta_seconds);
+      ImGui::Text("\345\211\251\344\275\231\357\274\232%d \347\247\222", s.eta_seconds);
   }
 
   // Stop button
@@ -322,7 +347,7 @@ void render() {
                           ImVec4(0.72f, 0.18f, 0.18f, 1.f));
     ImGui::PushStyleColor(ImGuiCol_ButtonActive,
                           ImVec4(0.42f, 0.08f, 0.08f, 1.f));
-    if (ImGui::Button("Stop Download", ImVec2(-1.f, 30.f))) {
+    if (ImGui::Button("\345\201\234\346\255\242\344\270\213\350\275\275", ImVec2(-1.f, 30.f))) {
       const auto cb = s.on_cancel;
       clear();
       if (cb)
@@ -365,6 +390,8 @@ HRESULT __stdcall present_stub(IDXGISwapChain *swap_chain, UINT sync_interval,
       ImGui::GetIO().IniFilename = nullptr;
       ImGui::GetIO().LogFilename = nullptr;
       ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
+
+      load_cjk_font();
 
       apply_cod_theme();
 

@@ -12,6 +12,30 @@
 
 namespace utils {
 namespace {
+std::string to_acp(const std::string &utf8) {
+  if (utf8.empty()) {
+    return {};
+  }
+  const int wlen = MultiByteToWideChar(CP_UTF8, 0, utf8.data(),
+                                       static_cast<int>(utf8.size()), nullptr,
+                                       0);
+  if (wlen <= 0) {
+    return utf8;
+  }
+  std::wstring wide(static_cast<size_t>(wlen), L'\0');
+  MultiByteToWideChar(CP_UTF8, 0, utf8.data(), static_cast<int>(utf8.size()),
+                      wide.data(), wlen);
+  const int alen = WideCharToMultiByte(CP_ACP, 0, wide.data(), wlen, nullptr, 0,
+                                       nullptr, nullptr);
+  if (alen <= 0) {
+    return utf8;
+  }
+  std::string acp(static_cast<size_t>(alen), '\0');
+  WideCharToMultiByte(CP_ACP, 0, wide.data(), wlen, acp.data(), alen, nullptr,
+                      nullptr);
+  return acp;
+}
+
 constexpr int WINDOW_W = 580;
 constexpr int WINDOW_H = 260;
 constexpr UINT WM_UPDATE_UI = WM_APP + 1;
@@ -194,7 +218,7 @@ void progress_ui::create_ui_thread() const {
     wd->self = this;
 
     hwnd_ =
-        CreateWindowExA(WS_EX_APPWINDOW, class_name.c_str(), "BOIII Updater",
+        CreateWindowExA(WS_EX_APPWINDOW, class_name.c_str(), to_acp("BOIII \346\233\264\346\226\260\345\231\250").c_str(),
                         WS_POPUP | WS_VISIBLE, CW_USEDEFAULT, CW_USEDEFAULT,
                         WINDOW_W, WINDOW_H, nullptr, nullptr, wc.hInstance, wd);
 
@@ -420,7 +444,7 @@ void progress_ui::paint(HDC hdc, const RECT &rc) const {
 
   HFONT title_font =
       CreateFontA(17, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE, DEFAULT_CHARSET, 0,
-                  0, CLEARTYPE_QUALITY, 0, "Segoe UI");
+                  0, CLEARTYPE_QUALITY, 0, "Microsoft YaHei UI");
   auto old_font = SelectObject(hdc, title_font);
   SetTextColor(hdc, COL_TEXT);
 
@@ -431,7 +455,7 @@ void progress_ui::paint(HDC hdc, const RECT &rc) const {
   }
 
   RECT title_text_rc = {16, 0, rc.right - 56, TITLE_BAR_H};
-  DrawTextA(hdc, title.c_str(), -1, &title_text_rc,
+  DrawTextA(hdc, to_acp(title).c_str(), -1, &title_text_rc,
             DT_SINGLELINE | DT_VCENTER | DT_LEFT | DT_NOPREFIX);
 
   SelectObject(hdc, old_font);
@@ -448,7 +472,7 @@ void progress_ui::paint(HDC hdc, const RECT &rc) const {
 
   HFONT close_font =
       CreateFontA(20, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
-                  0, 0, CLEARTYPE_QUALITY, 0, "Segoe UI");
+                  0, 0, CLEARTYPE_QUALITY, 0, "Microsoft YaHei UI");
   old_font = SelectObject(hdc, close_font);
   SetTextColor(hdc, COL_TEXT);
   DrawTextA(hdc, "X", -1, &close_rc, DT_SINGLELINE | DT_CENTER | DT_VCENTER);
@@ -471,13 +495,13 @@ void progress_ui::paint(HDC hdc, const RECT &rc) const {
 
   HFONT text_font =
       CreateFontA(16, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
-                  0, 0, CLEARTYPE_QUALITY, 0, "Segoe UI");
+                  0, 0, CLEARTYPE_QUALITY, 0, "Microsoft YaHei UI");
   old_font = SelectObject(hdc, text_font);
   SetTextColor(hdc, COL_TEXT);
 
   if (!line1.empty()) {
     RECT l1_rc = {PADDING, y, rc.right - PADDING, y + 20};
-    DrawTextA(hdc, line1.c_str(), -1, &l1_rc,
+    DrawTextA(hdc, to_acp(line1).c_str(), -1, &l1_rc,
               DT_SINGLELINE | DT_LEFT | DT_VCENTER | DT_NOPREFIX |
                   DT_END_ELLIPSIS);
   }
@@ -540,7 +564,7 @@ void progress_ui::paint(HDC hdc, const RECT &rc) const {
   if (!line2.empty()) {
     SetTextColor(hdc, COL_TEXT_DIM);
     RECT l2_rc = {PADDING, y, rc.right - PADDING, y + 18};
-    DrawTextA(hdc, line2.c_str(), -1, &l2_rc,
+    DrawTextA(hdc, to_acp(line2).c_str(), -1, &l2_rc,
               DT_SINGLELINE | DT_LEFT | DT_VCENTER | DT_NOPREFIX |
                   DT_END_ELLIPSIS);
   }
@@ -564,7 +588,7 @@ void progress_ui::paint(HDC hdc, const RECT &rc) const {
 
   HFONT btn_font =
       CreateFontA(15, 0, 0, 0, FW_SEMIBOLD, FALSE, FALSE, FALSE,
-                  DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, "Segoe UI");
+                  DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, "Microsoft YaHei UI");
   old_font = SelectObject(hdc, btn_font);
   SetTextColor(hdc, COL_TEXT);
   std::string btn_text;
@@ -572,7 +596,7 @@ void progress_ui::paint(HDC hdc, const RECT &rc) const {
     std::lock_guard<std::recursive_mutex> lock(state_mutex_);
     btn_text = state_.btn_text;
   }
-  DrawTextA(hdc, btn_text.c_str(), -1, &cancel_rc,
+  DrawTextA(hdc, to_acp(btn_text).c_str(), -1, &cancel_rc,
             DT_SINGLELINE | DT_CENTER | DT_VCENTER);
   SelectObject(hdc, old_font);
   DeleteObject(btn_font);
@@ -586,7 +610,7 @@ void progress_ui::show_error(const std::string &title,
   ui.set_progress(1, 1);
   {
     std::lock_guard<std::recursive_mutex> lock(ui.state_mutex_);
-    ui.state_.btn_text = "OK";
+    ui.state_.btn_text = "\347\241\256\345\256\232";
   }
   ui.show(false);
 

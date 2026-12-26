@@ -4,6 +4,16 @@
 
 ---
 
+> [!IMPORTANT]
+> **本仓库是上游 [Ezz-lol/boiii-free](https://github.com/Ezz-lol/boiii-free) `v3.1.0` 的简体中文汉化下游项目（非官方）。**
+>
+> - 相对上游新增：启动器界面（`data/launcher/main.html`、`main.js`）、主程序内嵌文案（状态提示 / 诊断 / 更新器 / Windows 弹窗 / 游戏内报错帮助 / ImGui 下载浮窗及中文字体）的简体中文翻译。
+> - 功能逻辑未改；协议沿用上游 **GPL-3.0**，源码即本仓库。
+> - 译文词表与应用脚本见 [`localization/`](localization/)。
+> - 注意：上游启动器有哈希校验自动更新，汉化版会被覆盖回英文；用 `-noupdate` 启动或在启动器设置里关闭「启动时检查更新」。
+
+---
+
 > [!NOTE]
 >
 > Feel free to open up Pull requests 😑

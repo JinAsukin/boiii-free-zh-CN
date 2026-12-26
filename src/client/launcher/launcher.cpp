@@ -231,7 +231,7 @@ std::string compute_file_xxh3(const std::filesystem::path &file_path) {
 
 void verify_game_thread(const std::string &modes_csv) {
   verify_cancel_requested = false;
-  set_verify_status("Preparing verification...", 0.0, "");
+  set_verify_status("\346\255\243\345\234\250\345\207\206\345\244\207\346\240\241\351\252\214...", 0.0, "");
 
   try {
 
@@ -256,14 +256,14 @@ void verify_game_thread(const std::string &modes_csv) {
 
     std::string mode_label;
     if (want_all)
-      mode_label = "All";
+      mode_label = "\345\205\250\351\203\250";
     else {
       if (want_zm)
-        mode_label += "Zombies ";
+        mode_label += "\345\203\265\345\260\270\346\250\241\345\274\217 ";
       if (want_mp)
-        mode_label += "Multiplayer ";
+        mode_label += "\345\244\232\344\272\272\346\270\270\346\210\217 ";
       if (want_cp)
-        mode_label += "Campaign ";
+        mode_label += "\346\210\230\345\275\271 ";
       utils::string::trim(mode_label);
     }
 
@@ -275,12 +275,12 @@ void verify_game_thread(const std::string &modes_csv) {
         game::get_data_path() / "launcher" / "verification.json";
     if (!std::filesystem::exists(manifest_path)) {
       set_verify_status(
-          "verification.json not found in " + manifest_path.string(), 0.0, "");
+          "\346\234\252\346\211\276\345\210\260 verification.json\357\274\214\350\267\257\345\276\204\357\274\232" + manifest_path.string(), 0.0, "");
       verify_running = false;
       return;
     }
 
-    set_verify_status("Loading manifest...", 0.0, "Mode: " + mode_label);
+    set_verify_status("\346\255\243\345\234\250\345\212\240\350\275\275\346\270\205\345\215\225...", 0.0, "\346\250\241\345\274\217\357\274\232" + mode_label);
     std::ifstream mf(manifest_path, std::ios::binary);
     std::string manifest_str((std::istreambuf_iterator<char>(mf)),
                              std::istreambuf_iterator<char>());
@@ -289,7 +289,7 @@ void verify_game_thread(const std::string &modes_csv) {
     rapidjson::Document manifest;
     if (manifest.Parse(manifest_str.c_str()).HasParseError() ||
         !manifest.IsObject()) {
-      set_verify_status("Failed to parse verification.json manifest", 0.0, "");
+      set_verify_status("\350\247\243\346\236\220 verification.json \346\270\205\345\215\225\345\244\261\350\264\245", 0.0, "");
       verify_running = false;
       return;
     }
@@ -297,7 +297,7 @@ void verify_game_thread(const std::string &modes_csv) {
     const rapidjson::Document::ConstMemberIterator files_it =
         manifest.FindMember("files");
     if (files_it == manifest.MemberEnd() || !files_it->value.IsArray()) {
-      set_verify_status("Invalid manifest: no files array", 0.0, "");
+      set_verify_status("\346\270\205\345\215\225\346\227\240\346\225\210\357\274\232\347\274\272\345\260\221 files \346\225\260\347\273\204", 0.0, "");
       verify_running = false;
       return;
     }
@@ -353,8 +353,8 @@ void verify_game_thread(const std::string &modes_csv) {
     };
     std::vector<manifest_entry> files_to_check;
 
-    set_verify_status("Filtering manifest files...", 0.0,
-                      "Mode: " + mode_label);
+    set_verify_status("\346\255\243\345\234\250\347\255\233\351\200\211\346\270\205\345\215\225\346\226\207\344\273\266...", 0.0,
+                      "\346\250\241\345\274\217\357\274\232" + mode_label);
 
     const rapidjson::Value &files_array = files_it->value;
     for (rapidjson::SizeType i = 0; i < files_array.Size(); i++) {
@@ -398,16 +398,16 @@ void verify_game_thread(const std::string &modes_csv) {
 
     auto friendly_comp_name = [&](const std::string &key) -> std::string {
       if (key == "base")
-        return "Base Game";
+        return "\346\234\254\344\275\223\346\270\270\346\210\217";
       if (key == "sp")
         return "Campaign";
       if (key == "zc")
-        return "Zombie Chronicles";
+        return "\345\203\265\345\260\270\347\274\226\345\271\264\345\217\262";
       if (key == "dlc") {
         if (want_mp && !want_zm)
-          return "MP DLC";
+          return "\345\244\232\344\272\272\346\250\241\345\274\217 DLC";
         if (want_zm && !want_mp)
-          return "ZM DLC";
+          return "\345\203\265\345\260\270\346\250\241\345\274\217 DLC";
         return "DLC";
       }
       return key;
@@ -435,7 +435,7 @@ void verify_game_thread(const std::string &modes_csv) {
 
     for (std::uint32_t i = 0; i < total; i++) {
       if (verify_cancel_requested) {
-        set_verify_status("Cancelled", 0.0, "");
+        set_verify_status("\345\267\262\345\217\226\346\266\210", 0.0, "");
         verify_running = false;
         return;
       }
@@ -447,7 +447,7 @@ void verify_game_thread(const std::string &modes_csv) {
       const size_t slash = fname.rfind('/');
       if (slash != std::string::npos)
         fname = fname.substr(slash + 1);
-      set_verify_status("Verifying (" + mode_label + ")...", pct,
+      set_verify_status("\346\255\243\345\234\250\346\240\241\351\252\214\357\274\210" + mode_label + "\357\274\211...", pct,
                         fname + " (" + std::to_string(i + 1) + "/" +
                             std::to_string(total) + ")");
 
@@ -471,7 +471,7 @@ void verify_game_thread(const std::string &modes_csv) {
         cs.missing++;
         cs.missing_files.push_back(fe.path);
         problematic_files.push_back("[" + severity + "] " + fe.path +
-                                    " (missing - " + cs.display_name + ")");
+                                    "\357\274\210\347\274\272\345\244\261 - " + cs.display_name + ")");
       } else {
         const size_t actual_size = std::filesystem::file_size(full_path, ec);
         if (actual_size != fe.expected_size) {
@@ -482,7 +482,7 @@ void verify_game_thread(const std::string &modes_csv) {
           }
           cs.size_mismatch++;
           problematic_files.push_back("[" + severity + "] " + fe.path +
-                                      " (wrong size - " + cs.display_name +
+                                      "\357\274\210\345\244\247\345\260\217\344\270\215\347\254\246 - " + cs.display_name +
                                       ")");
         } else if (!fe.expected_hash.empty()) {
           const std::string actual_hash = compute_file_xxh3(full_path);
@@ -498,7 +498,7 @@ void verify_game_thread(const std::string &modes_csv) {
             }
             cs.hash_mismatch++;
             problematic_files.push_back("[" + severity + "] " + fe.path +
-                                        " (corrupt - " + cs.display_name + ")");
+                                        "\357\274\210\346\215\237\345\235\217 - " + cs.display_name + ")");
           } else {
             ok_count++;
             cs.ok++;
@@ -515,29 +515,29 @@ void verify_game_thread(const std::string &modes_csv) {
     const std::uint32_t warn_total =
         warn_missing_count + warn_size_count + warn_hash_count;
 
-    std::string result_msg = mode_label + ": Verified " +
+    std::string result_msg = mode_label + "\357\274\232\345\267\262\346\240\241\351\252\214 " +
                              std::to_string(total) +
-                             " files: " + std::to_string(ok_count) + " OK";
+                             " \344\270\252\346\226\207\344\273\266\357\274\232" + std::to_string(ok_count) + " \346\255\243\345\270\270";
     if (error_total > 0) {
-      result_msg += " | ERRORS:";
+      result_msg += " | \351\224\231\350\257\257\357\274\232";
       if (missing_count > 0)
-        result_msg += " " + std::to_string(missing_count) + " missing";
+        result_msg += " " + std::to_string(missing_count) + " \347\274\272\345\244\261";
       if (size_mismatch_count > 0)
-        result_msg += " " + std::to_string(size_mismatch_count) + " wrong size";
+        result_msg += " " + std::to_string(size_mismatch_count) + " \345\244\247\345\260\217\344\270\215\347\254\246";
       if (hash_mismatch_count > 0)
-        result_msg += " " + std::to_string(hash_mismatch_count) + " corrupt";
+        result_msg += " " + std::to_string(hash_mismatch_count) + " \346\215\237\345\235\217";
     }
     if (warn_total > 0) {
-      result_msg += " | Optional (DLC):";
+      result_msg += " | \345\217\257\351\200\211\357\274\210DLC\357\274\211\357\274\232";
       if (warn_missing_count > 0)
-        result_msg += " " + std::to_string(warn_missing_count) + " missing";
+        result_msg += " " + std::to_string(warn_missing_count) + " \347\274\272\345\244\261";
       if (warn_size_count > 0)
-        result_msg += " " + std::to_string(warn_size_count) + " wrong size";
+        result_msg += " " + std::to_string(warn_size_count) + " \345\244\247\345\260\217\344\270\215\347\254\246";
       if (warn_hash_count > 0)
-        result_msg += " " + std::to_string(warn_hash_count) + " corrupt";
+        result_msg += " " + std::to_string(warn_hash_count) + " \346\215\237\345\235\217";
     }
     if (error_total == 0 && warn_total == 0)
-      result_msg += " - all good!";
+      result_msg += " \342\200\224\342\200\224 \345\205\250\351\203\250\346\255\243\345\270\270\357\274\201";
 
     std::vector<std::string> comp_issues;
     for (const auto &[comp_key, cs] : comp_stats) {
@@ -545,11 +545,11 @@ void verify_game_thread(const std::string &modes_csv) {
         std::string issue = cs.display_name + ": ";
         std::vector<std::string> parts;
         if (cs.missing > 0)
-          parts.push_back(std::to_string(cs.missing) + " missing");
+          parts.push_back(std::to_string(cs.missing) + " \347\274\272\345\244\261");
         if (cs.size_mismatch > 0)
-          parts.push_back(std::to_string(cs.size_mismatch) + " wrong size");
+          parts.push_back(std::to_string(cs.size_mismatch) + " \345\244\247\345\260\217\344\270\215\347\254\246");
         if (cs.hash_mismatch > 0)
-          parts.push_back(std::to_string(cs.hash_mismatch) + " corrupt");
+          parts.push_back(std::to_string(cs.hash_mismatch) + " \346\215\237\345\235\217");
         for (size_t j = 0; j < parts.size(); j++) {
           if (j > 0)
             issue += ", ";
@@ -571,10 +571,10 @@ void verify_game_thread(const std::string &modes_csv) {
       std::lock_guard lock(verify_mutex);
       verify_changed_files = std::move(problematic_files);
     }
-    set_verify_status(result_msg, 100.0, "Done");
+    set_verify_status(result_msg, 100.0, "\345\256\214\346\210\220");
 
   } catch (...) {
-    set_verify_status("Verification failed (try again)", 0.0, "");
+    set_verify_status("\346\240\241\351\252\214\345\244\261\350\264\245\357\274\210\350\257\267\351\207\215\350\257\225\357\274\211", 0.0, "");
   }
   verify_running = false;
 }
@@ -649,12 +649,12 @@ bool workshop_remove_by_path(const std::string &path_str, std::string &error) {
   std::string p = path_str;
   utils::string::trim(p);
   if (p.empty()) {
-    error = "The installation path is empty.";
+    error = "\345\256\211\350\243\205\350\267\257\345\276\204\344\270\272\347\251\272\343\200\202";
     return false;
   }
   std::filesystem::path target(p);
   if (!is_safe_workshop_item_path(target)) {
-    error = "The installation path is outside the allowed Workshop folders.";
+    error = "\350\257\245\345\256\211\350\243\205\350\267\257\345\276\204\344\270\215\345\234\250\345\205\201\350\256\270\347\232\204\345\210\233\346\204\217\345\267\245\345\235\212\346\226\207\344\273\266\345\244\271\345\206\205\343\200\202";
     return false;
   }
   std::error_code ec;
@@ -667,7 +667,7 @@ bool workshop_remove_by_path(const std::string &path_str, std::string &error) {
     return true;
   }
   if (!std::filesystem::is_directory(target, ec) || ec) {
-    error = ec ? ec.message() : "The installation path is not a folder.";
+    error = ec ? ec.message() : "\345\256\211\350\243\205\350\267\257\345\276\204\344\270\215\346\230\257\346\226\207\344\273\266\345\244\271\343\200\202";
     return false;
   }
   std::filesystem::remove_all(target, ec);
@@ -676,7 +676,7 @@ bool workshop_remove_by_path(const std::string &path_str, std::string &error) {
     return false;
   }
   if (std::filesystem::exists(target, ec)) {
-    error = ec ? ec.message() : "The folder still exists after removal.";
+    error = ec ? ec.message() : "\347\247\273\351\231\244\345\220\216\346\226\207\344\273\266\345\244\271\344\273\215\347\204\266\345\255\230\345\234\250\343\200\202";
     return false;
   }
   launcher::workshop::try_refresh_workshop_content();
@@ -1227,7 +1227,7 @@ bool handle_version_launch(const std::string &exe_name,
     if (data) {
       utils::io::write_file(executable_path, *data);
     } else {
-      game::show_error(utils::string::va("Failed to download version: %s",
+      game::show_error(utils::string::va("\344\270\213\350\275\275\347\211\210\346\234\254\345\244\261\350\264\245\357\274\232%s",
                                          exe_name.c_str()));
       return false;
     }
@@ -1573,7 +1573,7 @@ bool run() {
                 DWORD opts = 0;
                 pfd->GetOptions(&opts);
                 pfd->SetOptions(opts | FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM);
-                pfd->SetTitle(L"Select your Black Ops 3 installation folder");
+                pfd->SetTitle(L"\351\200\211\346\213\251\344\275\240\347\232\204\343\200\212\351\273\221\350\211\262\350\241\214\345\212\250 3\343\200\213\345\256\211\350\243\205\347\233\256\345\275\225");
 
                 hr = pfd->Show(nullptr);
                 if (SUCCEEDED(hr)) {
@@ -1656,13 +1656,13 @@ bool run() {
           remove_running = true;
           std::string folder = params[0].get_string();
           std::thread([folder]() {
-            set_remove_status("Removing mod...", -1.0, folder);
+            set_remove_status("\346\255\243\345\234\250\347\247\273\351\231\244\346\250\241\347\273\204...", -1.0, folder);
             workshop_remove_one(folder);
             {
               std::lock_guard lock(library_list_mutex);
               library_list_cache.clear();
             }
-            set_remove_status("Removal complete", 100.0);
+            set_remove_status("\347\247\273\351\231\244\345\256\214\346\210\220", 100.0);
             std::this_thread::sleep_for(std::chrono::milliseconds(500));
             reset_remove_status();
             remove_running = false;
@@ -1677,7 +1677,7 @@ bool run() {
             return CComVariant("already_running");
           remove_running = true;
           std::thread([]() {
-            set_remove_status("Preparing removal...", -1.0);
+            set_remove_status("\346\255\243\345\234\250\345\207\206\345\244\207\347\247\273\351\231\244...", -1.0);
 
             const std::filesystem::path &base = game::get_game_path();
 
@@ -1700,7 +1700,7 @@ bool run() {
 
             const int total = static_cast<int>(dirs_to_remove.size());
             if (total == 0) {
-              set_remove_status("Nothing to remove", 100.0);
+              set_remove_status("\346\262\241\346\234\211\345\217\257\347\247\273\351\231\244\347\232\204\345\206\205\345\256\271", 100.0);
               std::this_thread::sleep_for(std::chrono::milliseconds(500));
               reset_remove_status();
               remove_running = false;
@@ -1710,7 +1710,7 @@ bool run() {
             for (int i = 0; i < total; ++i) {
               const double pct = (static_cast<double>(i) / total) * 100.0;
               const std::string name = dirs_to_remove[i].filename().string();
-              set_remove_status("Removing mods...", pct,
+              set_remove_status("\346\255\243\345\234\250\347\247\273\351\231\244\346\250\241\347\273\204...", pct,
                                 name + "  (" + std::to_string(i + 1) + "/" +
                                     std::to_string(total) + ")");
               std::error_code ec2;
@@ -1721,7 +1721,7 @@ bool run() {
               std::lock_guard lock(library_list_mutex);
               library_list_cache.clear();
             }
-            set_remove_status("Removal complete", 100.0,
+            set_remove_status("\347\247\273\351\231\244\345\256\214\346\210\220", 100.0,
                               std::to_string(total) + " item" +
                                   (total != 1 ? "s" : "") + " removed");
             launcher::workshop::try_refresh_workshop_content();
@@ -1742,15 +1742,15 @@ bool run() {
           remove_running = true;
           std::string path = params[0].get_string();
           std::thread([path]() {
-            set_remove_status("Removing mod...", -1.0, path);
+            set_remove_status("\346\255\243\345\234\250\347\247\273\351\231\244\346\250\241\347\273\204...", -1.0, path);
             std::string error;
             const bool removed = workshop_remove_by_path(path, error);
             if (removed) {
               std::lock_guard lock(library_list_mutex);
               library_list_cache.clear();
-              set_remove_status("Removal complete", 100.0);
+              set_remove_status("\347\247\273\351\231\244\345\256\214\346\210\220", 100.0);
             } else {
-              set_remove_status("Removal failed", 0.0, error);
+              set_remove_status("\347\247\273\351\231\244\345\244\261\350\264\245", 0.0, error);
             }
             std::this_thread::sleep_for(std::chrono::milliseconds(500));
             reset_remove_status();
@@ -1892,13 +1892,13 @@ bool run() {
               return CComVariant("already_running");
             remove_running = true;
             std::thread([a = arg]() {
-              set_remove_status("Removing mod...", -1.0, a);
+              set_remove_status("\346\255\243\345\234\250\347\247\273\351\231\244\346\250\241\347\273\204...", -1.0, a);
               workshop_remove_one(a);
               {
                 std::lock_guard lock(library_list_mutex);
                 library_list_cache.clear();
               }
-              set_remove_status("Removal complete", 100.0);
+              set_remove_status("\347\247\273\351\231\244\345\256\214\346\210\220", 100.0);
               std::this_thread::sleep_for(std::chrono::milliseconds(500));
               reset_remove_status();
               remove_running = false;
@@ -1915,15 +1915,15 @@ bool run() {
               return CComVariant("already_running");
             remove_running = true;
             std::thread([a = arg]() {
-              set_remove_status("Removing mod...", -1.0, a);
+              set_remove_status("\346\255\243\345\234\250\347\247\273\351\231\244\346\250\241\347\273\204...", -1.0, a);
               std::string error;
               const bool removed = workshop_remove_by_path(a, error);
               if (removed) {
                 std::lock_guard lock(library_list_mutex);
                 library_list_cache.clear();
-                set_remove_status("Removal complete", 100.0);
+                set_remove_status("\347\247\273\351\231\244\345\256\214\346\210\220", 100.0);
               } else {
-                set_remove_status("Removal failed", 0.0, error);
+                set_remove_status("\347\247\273\351\231\244\345\244\261\350\264\245", 0.0, error);
               }
               std::this_thread::sleep_for(std::chrono::milliseconds(500));
               reset_remove_status();
@@ -2045,7 +2045,7 @@ bool run() {
           if (name.empty())
             name = sanitize_player_name(utils::nt::get_user_name());
           if (name.empty())
-            name = "Unknown Soldier";
+            name = "\346\227\240\345\220\215\346\210\230\345\243\253";
           return CComVariant(name.c_str());
         });
 
@@ -2774,18 +2774,18 @@ bool run() {
           const std::filesystem::path game_exe = game_path / "BlackOps3.exe";
           const bool has_game =
               std::filesystem::is_regular_file(game_exe, filesystem_error);
-          add_check("Game executable", has_game ? "ok" : "error",
+          add_check("\346\270\270\346\210\217\345\217\257\346\211\247\350\241\214\346\226\207\344\273\266", has_game ? "ok" : "error",
                     has_game ? game_exe.string()
-                             : "BlackOps3.exe was not found");
+                             : "\346\234\252\346\211\276\345\210\260 BlackOps3.exe");
 
           const std::filesystem::path ui_file =
               game::get_data_path() / "launcher" / "main.html";
           filesystem_error.clear();
           const bool has_ui =
               std::filesystem::is_regular_file(ui_file, filesystem_error);
-          add_check("Launcher data", has_ui ? "ok" : "error",
+          add_check("\345\220\257\345\212\250\345\231\250\346\225\260\346\215\256", has_ui ? "ok" : "error",
                     has_ui ? ui_file.parent_path().string()
-                           : "Launcher UI data is missing or incomplete");
+                           : "\345\220\257\345\212\250\345\231\250\347\225\214\351\235\242\346\225\260\346\215\256\347\274\272\345\244\261\346\210\226\344\270\215\345\256\214\346\225\264");
 
           const std::filesystem::path steamcmd_exe =
               game_path / "steamcmd" / "steamcmd.exe";
@@ -2795,7 +2795,7 @@ bool run() {
           add_check("SteamCMD", has_steamcmd ? "ok" : "warning",
                     has_steamcmd
                         ? steamcmd_exe.string()
-                        : "Not installed yet; it will download when needed");
+                        : "\345\260\232\346\234\252\345\256\211\350\243\205\357\274\214\351\234\200\350\246\201\346\227\266\344\274\232\350\207\252\345\212\250\344\270\213\350\275\275");
 
           const std::filesystem::path workshop_root =
               game_path / "steamcmd" / "steamapps" / "workshop" / "downloads" /
@@ -2803,34 +2803,34 @@ bool run() {
           filesystem_error.clear();
           const bool has_workshop_root =
               std::filesystem::is_directory(workshop_root, filesystem_error);
-          add_check("Workshop staging folder",
+          add_check("\345\210\233\346\204\217\345\267\245\345\235\212\346\232\202\345\255\230\346\226\207\344\273\266\345\244\271",
                     has_workshop_root ? "ok" : "warning",
                     has_workshop_root
                         ? workshop_root.string()
-                        : "Folder is missing; use Repair Workshop Folders");
+                        : "\346\226\207\344\273\266\345\244\271\347\274\272\345\244\261\357\274\214\350\257\267\344\275\277\347\224\250\343\200\214\344\277\256\345\244\215\345\267\245\345\235\212\346\226\207\344\273\266\345\244\271\343\200\215");
 
           const std::filesystem::path &binds_file = get_binds_file();
           filesystem_error.clear();
           add_check(
-              "Custom binds", "ok",
+              "\350\207\252\345\256\232\344\271\211\346\214\211\351\224\256\347\273\221\345\256\232", "ok",
               std::filesystem::is_regular_file(binds_file, filesystem_error)
                   ? binds_file.string()
-                  : "No custom binds saved yet");
+                  : "\345\260\232\346\234\252\344\277\235\345\255\230\350\207\252\345\256\232\344\271\211\346\214\211\351\224\256\347\273\221\345\256\232");
 
           ULARGE_INTEGER available{};
           if (GetDiskFreeSpaceExW(game_path.c_str(), &available, nullptr,
                                   nullptr)) {
             const ULONGLONG free_space = available.QuadPart;
             add_check(
-                "Free disk space",
+                "\345\217\257\347\224\250\347\243\201\347\233\230\347\251\272\351\227\264",
                 free_space >= 5ULL * 1024ULL * 1024ULL * 1024ULL ? "ok"
                                                                  : "warning",
-                ::workshop::human_readable_size(free_space) + " available");
+                ::workshop::human_readable_size(free_space) + " \345\217\257\347\224\250");
           }
 
           if (utils::nt::is_wine())
-            add_check("Wine compatibility", "warning",
-                      "Workshop downloads through SteamCMD may be unavailable");
+            add_check("Wine \345\205\274\345\256\271\346\200\247", "warning",
+                      "\351\200\232\350\277\207 SteamCMD \344\270\213\350\275\275\345\210\233\346\204\217\345\267\245\345\235\212\345\206\205\345\256\271\345\217\257\350\203\275\344\270\215\345\217\257\347\224\250");
 
           writer.EndArray();
           writer.EndObject();
@@ -3060,7 +3060,7 @@ bool run() {
           if (new_name.empty()) {
             new_name = sanitize_player_name(utils::nt::get_user_name());
             if (new_name.empty())
-              new_name = "Unknown Soldier";
+              new_name = "\346\227\240\345\220\215\346\210\230\345\243\253";
           }
           if (new_name.size() > 16)
             new_name.resize(16);
@@ -3111,7 +3111,7 @@ bool run() {
           if (new_name.empty()) {
             new_name = sanitize_player_name(utils::nt::get_user_name());
             if (new_name.empty()) {
-              new_name = "Unknown Soldier";
+              new_name = "\346\227\240\345\220\215\346\210\230\345\243\253";
             }
           }
 

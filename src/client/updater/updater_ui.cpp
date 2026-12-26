@@ -25,7 +25,7 @@ void updater_ui::update_files(const std::vector<file_info> &files) {
   this->downloading_files_.clear();
 
   this->progress_ui_ = {use_headless_updater()};
-  this->progress_ui_.set_title("BOIII Updater");
+  this->progress_ui_.set_title("BOIII \346\233\264\346\226\260\345\231\250");
   this->progress_ui_.show(false);
 
   // Is it good to add artificial sleeps?
@@ -71,7 +71,7 @@ void updater_ui::end_file(const file_info &file) {
   if (entry != this->downloading_files_.end()) {
     this->downloading_files_.erase(entry);
   } else {
-    assert(false && "Failed to erase file.");
+    assert(false && "\346\223\246\351\231\244\346\226\207\344\273\266\345\244\261\350\264\245\343\200\202");
   }
 
   this->update_progress();
@@ -106,10 +106,10 @@ void updater_ui::update_file_name() const {
   const auto total_file_count = this->get_total_files();
 
   if (downloaded_file_count == total_file_count) {
-    this->progress_ui_.set_line(1, "Update successful.");
+    this->progress_ui_.set_line(1, "\346\233\264\346\226\260\346\210\220\345\212\237\343\200\202");
   } else {
     this->progress_ui_.set_line(
-        1, utils::string::va("Updating files... (%zu/%zu)",
+        1, utils::string::va("\346\255\243\345\234\250\346\233\264\346\226\260\346\226\207\344\273\266...\357\274\210%zu/%zu\357\274\211",
                              downloaded_file_count, total_file_count));
   }
 

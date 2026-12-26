@@ -48,7 +48,7 @@ std::string format_duration(const int64_t total_seconds) {
 void try_refresh_workshop_content() {
   try {
     game::cbuf::Cbuf_AddText(game::LOCAL_CLIENT_0, "userContentReload\n");
-    printf("Workshop items refreshed in-game.\n");
+    printf("\345\267\262\345\210\267\346\226\260\346\270\270\346\210\217\345\206\205\345\210\233\346\204\217\345\267\245\345\235\212\347\211\251\345\223\201\343\200\202\n");
   } catch (...) {
     // Game not running yet, nothing to refresh
   }
@@ -544,7 +544,7 @@ scrape_workshop_listing_pages(const std::function<std::string(int)> &build_url,
       const auto resp = utils::http::get_data(build_url(page), headers, {}, 5);
       if (!resp || resp->empty()) {
         if (!saw_response && result.error.empty()) {
-          result.error = "Steam workshop returned an empty response.";
+          result.error = "Steam \345\210\233\346\204\217\345\267\245\345\235\212\350\277\224\345\233\236\344\272\206\347\251\272\345\223\215\345\272\224\343\200\202";
         }
         break;
       }
@@ -572,7 +572,7 @@ scrape_workshop_listing_pages(const std::function<std::string(int)> &build_url,
       }
     } catch (...) {
       if (!saw_response && result.error.empty()) {
-        result.error = "Steam workshop request failed.";
+        result.error = "Steam \345\210\233\346\204\217\345\267\245\345\235\212\350\257\267\346\261\202\345\244\261\350\264\245\343\200\202";
       }
       break;
     }
@@ -580,7 +580,7 @@ scrape_workshop_listing_pages(const std::function<std::string(int)> &build_url,
 
   result.success = saw_response;
   if (!result.success && result.error.empty()) {
-    result.error = "Steam workshop did not return any data.";
+    result.error = "Steam \345\210\233\346\204\217\345\267\245\345\235\212\346\234\252\350\277\224\345\233\236\344\273\273\344\275\225\346\225\260\346\215\256\343\200\202";
   }
 
   return result;
@@ -649,7 +649,7 @@ workshop_fetch_result build_workshop_items_json(
   }
 
   if (item_objects.empty() && !ids.empty()) {
-    result.error = "Steam workshop item details could not be loaded.";
+    result.error = "\346\227\240\346\263\225\345\212\240\350\275\275 Steam \345\210\233\346\204\217\345\267\245\345\235\212\347\211\251\345\223\201\350\257\246\346\203\205\343\200\202";
     return result;
   }
   result.success = true;
@@ -674,7 +674,7 @@ workshop_fetch_result search_workshop_by_name(const std::string &search_text,
 
     if (!listing.success) {
       return {false, "[]",
-              listing.error.empty() ? "Unable to load workshop search results."
+              listing.error.empty() ? "\346\227\240\346\263\225\345\212\240\350\275\275\345\210\233\346\204\217\345\267\245\345\235\212\346\220\234\347\264\242\347\273\223\346\236\234\343\200\202"
                                     : listing.error};
     }
 
@@ -682,7 +682,7 @@ workshop_fetch_result search_workshop_by_name(const std::string &search_text,
                                      listing.sizes, request_token,
                                      workshop_search_item_batch_delay_ms);
   } catch (...) {
-    return {false, "[]", "Unexpected workshop search error."};
+    return {false, "[]", "\345\210\233\346\204\217\345\267\245\345\235\212\346\220\234\347\264\242\345\207\272\347\216\260\346\204\217\345\244\226\351\224\231\350\257\257\343\200\202"};
   }
 }
 
@@ -697,7 +697,7 @@ void workshop_search_fetch_thread(const std::string &search_text,
     } else {
       set_browse_request_error(request_token,
                                result.error.empty()
-                                   ? "Unable to load workshop search results."
+                                   ? "\346\227\240\346\263\225\345\212\240\350\275\275\345\210\233\346\204\217\345\267\245\345\235\212\346\220\234\347\264\242\347\273\223\346\236\234\343\200\202"
                                    : result.error,
                                "error", true);
     }
@@ -732,7 +732,7 @@ workshop_fetch_result fetch_all_workshop_items(const uint64_t request_token,
 
     if (!listing.success) {
       return {false, "[]",
-              listing.error.empty() ? "Unable to load workshop browse results."
+              listing.error.empty() ? "\346\227\240\346\263\225\345\212\240\350\275\275\345\210\233\346\204\217\345\267\245\345\235\212\346\265\217\350\247\210\347\273\223\346\236\234\343\200\202"
                                     : listing.error};
     }
 
@@ -740,7 +740,7 @@ workshop_fetch_result fetch_all_workshop_items(const uint64_t request_token,
                                      listing.sizes, request_token,
                                      workshop_browse_item_batch_delay_ms);
   } catch (...) {
-    return {false, "[]", "Unexpected workshop browse error."};
+    return {false, "[]", "\345\210\233\346\204\217\345\267\245\345\235\212\346\265\217\350\247\210\345\207\272\347\216\260\346\204\217\345\244\226\351\224\231\350\257\257\343\200\202"};
   }
 }
 
@@ -769,7 +769,7 @@ void workshop_browse_fetch_thread(const std::string &sort,
       } else {
         set_browse_request_error(request_token,
                                  result.error.empty()
-                                     ? "Unable to load workshop browse results."
+                                     ? "\346\227\240\346\263\225\345\212\240\350\275\275\345\210\233\346\204\217\345\267\245\345\235\212\346\265\217\350\247\210\347\273\223\346\236\234\343\200\202"
                                      : result.error,
                                  "error", true);
       }
@@ -782,10 +782,9 @@ void workshop_browse_fetch_thread(const std::string &sort,
 void workshop_download_thread(const std::string &workshop_id,
                               const bool update_existing) {
   if (::workshop::downloading_workshop_item) {
-    set_workshop_status("Error: An in-game download is already in progress.",
+    set_workshop_status("\351\224\231\350\257\257\357\274\232\346\270\270\346\210\217\345\206\205\345\267\262\346\234\211\344\270\213\350\275\275\346\255\243\345\234\250\350\277\233\350\241\214\343\200\202",
                         0.0,
-                        "Wait for the current in-game download to finish "
-                        "before starting a new one from the launcher.");
+                        "\350\257\267\347\255\211\345\276\205\345\275\223\345\211\215\346\270\270\346\210\217\345\206\205\344\270\213\350\275\275\345\256\214\346\210\220\357\274\214\345\206\215\344\273\216\345\220\257\345\212\250\345\231\250\345\274\200\345\247\213\346\226\260\347\232\204\344\270\213\350\275\275\343\200\202");
     return;
   }
 
@@ -794,14 +793,14 @@ void workshop_download_thread(const std::string &workshop_id,
       gsl_lite::finally([]() { ::workshop::launcher_downloading = false; });
   reset_workshop_status();
   workshop_paused = false;
-  set_workshop_status("Initializing...", -1.0, "Workshop ID: " + workshop_id);
+  set_workshop_status("\346\255\243\345\234\250\345\210\235\345\247\213\345\214\226...", -1.0, "\345\267\245\345\235\212 ID\357\274\232" + workshop_id);
 
   const auto existing = ::workshop::find_installed(workshop_id);
   if (!existing.empty() && !update_existing) {
-    set_workshop_status("Already installed.", 100.0,
-                        "This workshop item is already installed at:\n" +
+    set_workshop_status("\345\267\262\345\256\211\350\243\205\343\200\202", 100.0,
+                        "\346\255\244\345\210\233\346\204\217\345\267\245\345\235\212\347\211\251\345\223\201\345\267\262\345\256\211\350\243\205\345\234\250\357\274\232\n" +
                             existing.string() +
-                            "\nRemove it first if you want to reinstall.");
+                            "\n\345\246\202\351\234\200\351\207\215\346\226\260\345\256\211\350\243\205\357\274\214\350\257\267\345\205\210\345\260\206\345\205\266\347\247\273\351\231\244\343\200\202");
     return;
   }
 
@@ -819,8 +818,8 @@ void workshop_download_thread(const std::string &workshop_id,
       workshop_id, {}, &workshop_cancel_requested, &workshop_paused, {}};
   job.report = [&](const ::workshop::download_status &status) {
     if (workshop_paused.load()) {
-      set_workshop_status("Paused - " + title, -1.0,
-                          "Download paused. Click Resume to continue.");
+      set_workshop_status("\345\267\262\346\232\202\345\201\234 - " + title, -1.0,
+                          "\344\270\213\350\275\275\345\267\262\346\232\202\345\201\234\357\274\214\347\202\271\345\207\273\343\200\214\347\273\247\347\273\255\343\200\215\346\201\242\345\244\215\343\200\202");
       return;
     }
     std::string details;
@@ -831,7 +830,7 @@ void workshop_download_thread(const std::string &workshop_id,
         details += " | " +
                    ::workshop::human_readable_size(
                        static_cast<uint64_t>(status.speed)) +
-                   "/s | ETA: " + format_duration(status.eta);
+                   "/s | \345\211\251\344\275\231\346\227\266\351\227\264\357\274\232" + format_duration(status.eta);
       }
       details += " | ";
     }
@@ -853,16 +852,16 @@ void workshop_download_thread(const std::string &workshop_id,
   const auto result = ::workshop::download_item(job, &installed);
   if (result == ::workshop::download_result::success) {
     set_workshop_status(
-        "Done! Download complete.", 100.0,
-        title + " is ready to use (" +
+        "\345\256\214\346\210\220\357\274\201\344\270\213\350\275\275\345\267\262\345\256\214\346\210\220\343\200\202", 100.0,
+        title + " \345\267\262\345\217\257\344\275\277\347\224\250\357\274\210" +
             ::workshop::human_readable_size(
                 ::workshop::compute_folder_size_bytes(installed)) +
             ").");
     try_refresh_workshop_content();
   } else if (result == ::workshop::download_result::cancelled) {
-    set_workshop_status("Canceled.", 0.0, "");
+    set_workshop_status("\345\267\262\345\217\226\346\266\210\343\200\202", 0.0, "");
   } else {
-    set_workshop_status("Error: Workshop download failed.", 0.0,
+    set_workshop_status("\351\224\231\350\257\257\357\274\232\345\210\233\346\204\217\345\267\245\345\235\212\344\270\213\350\275\275\345\244\261\350\264\245\343\200\202", 0.0,
                         ::workshop::describe(result));
   }
 }
@@ -886,16 +885,15 @@ batch_get_workshop_meta(const std::vector<std::string> &ids) {
 CComVariant start_download(const std::vector<html_argument> &params,
                            const bool update) {
   if (params.empty() || !params[0].is_string())
-    return CComVariant("Error: no ID");
+    return CComVariant("\351\224\231\350\257\257\357\274\232\347\274\272\345\260\221 ID");
   const std::string id = extract_workshop_id(params[0].get_string());
   if (id.empty())
-    return CComVariant("Error: Invalid Workshop ID or link.");
+    return CComVariant("\351\224\231\350\257\257\357\274\232\346\227\240\346\225\210\347\232\204\345\210\233\346\204\217\345\267\245\345\235\212 ID \346\210\226\351\223\276\346\216\245\343\200\202");
   if (::workshop::downloading_workshop_item)
-    return CComVariant("Error: An in-game download is already in progress. "
-                       "Wait for it to finish.");
+    return CComVariant("\351\224\231\350\257\257\357\274\232\346\270\270\346\210\217\345\206\205\345\267\262\346\234\211\344\270\213\350\275\275\346\255\243\345\234\250\350\277\233\350\241\214\357\274\214\350\257\267\347\255\211\345\276\205\345\205\266\345\256\214\346\210\220\343\200\202");
   if (::workshop::launcher_downloading.load() &&
       !workshop_cancel_requested.load())
-    return CComVariant("Error: A launcher download is already in progress.");
+    return CComVariant("\351\224\231\350\257\257\357\274\232\345\220\257\345\212\250\345\231\250\345\267\262\346\234\211\344\270\213\350\275\275\346\255\243\345\234\250\350\277\233\350\241\214\343\200\202");
   std::thread([id, update] {
     while (::workshop::launcher_downloading.load()) {
       std::this_thread::sleep_for(std::chrono::milliseconds(100));
@@ -904,7 +902,7 @@ CComVariant start_download(const std::vector<html_argument> &params,
     reset_workshop_status();
     workshop_download_thread(id, update);
   }).detach();
-  return CComVariant(update ? "Update started" : "Download started");
+  return CComVariant(update ? "\346\233\264\346\226\260\345\267\262\345\274\200\345\247\213" : "\344\270\213\350\275\275\345\267\262\345\274\200\345\247\213");
 }
 
 std::mutex size_lookup_mutex;
@@ -984,21 +982,21 @@ void register_callbacks(html_frame *frame) {
         workshop_cancel_requested = true;
         workshop_paused = false;
         reset_workshop_status();
-        return CComVariant("Cancel requested");
+        return CComVariant("\345\267\262\350\257\267\346\261\202\345\217\226\346\266\210");
       });
 
   frame->register_callback(
       "workshopPauseDownload",
       [](const std::vector<html_argument> & /*params*/) -> CComVariant {
         workshop_paused = true;
-        return CComVariant("Pause requested");
+        return CComVariant("\345\267\262\350\257\267\346\261\202\346\232\202\345\201\234");
       });
 
   frame->register_callback(
       "workshopResumeDownload",
       [](const std::vector<html_argument> & /*params*/) -> CComVariant {
         workshop_paused = false;
-        return CComVariant("Resume requested");
+        return CComVariant("\345\267\262\350\257\267\346\261\202\347\273\247\347\273\255");
       });
 
   frame->register_callback(
@@ -1035,7 +1033,7 @@ void register_callbacks(html_frame *frame) {
           query = params[0].get_string();
         utils::string::trim(query);
         if (query.empty())
-          return CComVariant("Error: empty search query");
+          return CComVariant("\351\224\231\350\257\257\357\274\232\346\220\234\347\264\242\345\206\205\345\256\271\344\270\272\347\251\272");
 
         const auto request_token =
             workshop_browse_request_token.fetch_add(1) + 1;
@@ -1045,7 +1043,7 @@ void register_callbacks(html_frame *frame) {
           begin_browse_request(request_token, "search", query, cached_items,
                                "search-cache");
           finish_browse_request(request_token);
-          return CComVariant("Loaded from cache");
+          return CComVariant("\345\267\262\344\273\216\347\274\223\345\255\230\345\212\240\350\275\275");
         }
 
         begin_browse_request(request_token, "search", query);

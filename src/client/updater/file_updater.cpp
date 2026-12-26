@@ -161,8 +161,7 @@ file_updater::file_updater(progress_listener &listener,
   if (this->process_file_.extension() == ".old" && !is_dedicated_server() &&
       !game::is_headless()) {
     utils::progress_ui::show_error(
-        "Update Error", "You are running from a backup file (boiii.exe.old). "
-                        "Please restore boiii.exe and try again.");
+        "\346\233\264\346\226\260\351\224\231\350\257\257", "\344\275\240\346\255\243\345\234\250\344\273\216\345\244\207\344\273\275\346\226\207\344\273\266\357\274\210boiii.exe.old\357\274\211\350\277\220\350\241\214\343\200\202\350\257\267\346\201\242\345\244\215 boiii.exe \345\220\216\345\206\215\350\257\225\343\200\202");
   }
 
   this->delete_old_process_file();
@@ -270,20 +269,20 @@ void file_updater::update_file(const file_info &file) const {
   });
 
   if (!data) {
-    throw std::runtime_error("Failed to download: " + file.name +
-                             " (no data received)");
+    throw std::runtime_error("\344\270\213\350\275\275\345\244\261\350\264\245\357\274\232" + file.name +
+                             "\357\274\210\346\234\252\346\224\266\345\210\260\346\225\260\346\215\256\357\274\211");
   }
 
   if (data->size() != file.size) {
-    throw std::runtime_error("Failed to download: " + file.name +
-                             " (size mismatch: got " +
+    throw std::runtime_error("\344\270\213\350\275\275\345\244\261\350\264\245\357\274\232" + file.name +
+                             "\357\274\210\345\244\247\345\260\217\344\270\215\347\254\246\357\274\232\346\224\266\345\210\260 " +
                              std::to_string(data->size()) + ", expected " +
                              std::to_string(file.size) + ")");
   }
 
   if (get_hash(*data) != file.hash) {
-    throw std::runtime_error("Failed to download: " + file.name +
-                             " (hash mismatch)");
+    throw std::runtime_error("\344\270\213\350\275\275\345\244\261\350\264\245\357\274\232" + file.name +
+                             "\357\274\210\345\223\210\345\270\214\344\270\215\347\254\246\357\274\211");
   }
 
   const auto out_file = this->get_drive_filename(file);
@@ -300,7 +299,7 @@ void file_updater::update_file(const file_info &file) const {
     const auto temp_path = temp_file.replace_extension(temp_extension);
 
     if (!utils::io::write_file_executable(temp_path, *data)) {
-      throw std::runtime_error("Failed to write temp exe: " + file.name +
+      throw std::runtime_error("\345\206\231\345\205\245\344\270\264\346\227\266 exe \345\244\261\350\264\245\357\274\232" + file.name +
                                " to " + temp_path.string());
     }
 
@@ -309,18 +308,18 @@ void file_updater::update_file(const file_info &file) const {
     std::string verify_data{};
     if (!utils::io::read_file(temp_path, &verify_data)) {
       throw std::runtime_error(
-          "Failed to read back temp exe for verification: " +
+          "\345\233\236\350\257\273\344\270\264\346\227\266 exe \350\277\233\350\241\214\346\240\241\351\252\214\345\244\261\350\264\245\357\274\232" +
           temp_path.string());
     }
 
     if (verify_data.size() != data->size()) {
-      throw std::runtime_error("Temp exe size mismatch after write: expected " +
+      throw std::runtime_error("\345\206\231\345\205\245\345\220\216\344\270\264\346\227\266 exe \345\244\247\345\260\217\344\270\215\347\254\246\357\274\232\351\242\204\346\234\237 " +
                                std::to_string(data->size()) + ", got " +
                                std::to_string(verify_data.size()));
     }
 
     if (get_hash(verify_data) != file.hash) {
-      throw std::runtime_error("Temp exe hash mismatch after write");
+      throw std::runtime_error("\345\206\231\345\205\245\345\220\216\344\270\264\346\227\266 exe \345\223\210\345\270\214\344\270\215\347\254\246");
     }
 
     OutputDebugStringA(
@@ -330,8 +329,8 @@ void file_updater::update_file(const file_info &file) const {
     if (!MoveFileExW(temp_path.wstring().c_str(), out_file.wstring().c_str(),
                      MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
       const DWORD error = GetLastError();
-      throw std::runtime_error("Failed to replace exe: " + file.name +
-                               " (MoveFileEx failed with error " +
+      throw std::runtime_error("\346\233\277\346\215\242 exe \345\244\261\350\264\245\357\274\232" + file.name +
+                               "\357\274\210MoveFileEx \345\244\261\350\264\245\357\274\214\351\224\231\350\257\257\347\240\201 " +
                                std::to_string(error) + ")");
     }
 
@@ -341,9 +340,9 @@ void file_updater::update_file(const file_info &file) const {
     OutputDebugStringA(("Writing to: " + out_file.string() + "\n").c_str());
 
     if (!utils::io::write_file(out_file, *data, false)) {
-      throw std::runtime_error("Failed to write: " + file.name + " to " +
+      throw std::runtime_error("\345\206\231\345\205\245\345\244\261\350\264\245\357\274\232" + file.name + " to " +
                                out_file.string() +
-                               " (file may be locked or read-only)");
+                               "\357\274\210\346\226\207\344\273\266\345\217\257\350\203\275\350\242\253\345\215\240\347\224\250\346\210\226\345\217\252\350\257\273\357\274\211");
     }
 
     OutputDebugStringA(("Successfully updated: " + file.name + "\n").c_str());
@@ -399,17 +398,17 @@ void file_updater::update_host_binary(
         std::string verify_data{};
         if (!utils::io::read_file(this->process_file_, &verify_data)) {
           throw std::runtime_error(
-              "Failed to read updated exe for verification");
+              "\350\257\273\345\217\226\346\233\264\346\226\260\345\220\216\347\232\204 exe \350\277\233\350\241\214\346\240\241\351\252\214\345\244\261\350\264\245");
         }
 
         if (verify_data.size() != host_file->size) {
-          throw std::runtime_error("Updated exe size mismatch: expected " +
+          throw std::runtime_error("\346\233\264\346\226\260\345\220\216\347\232\204 exe \345\244\247\345\260\217\344\270\215\347\254\246\357\274\232\351\242\204\346\234\237 " +
                                    std::to_string(host_file->size) + ", got " +
                                    std::to_string(verify_data.size()));
         }
 
         if (get_hash(verify_data) != host_file->hash) {
-          throw std::runtime_error("Updated exe hash mismatch");
+          throw std::runtime_error("\346\233\264\346\226\260\345\220\216\347\232\204 exe \345\223\210\345\270\214\344\270\215\347\254\246");
         }
 
         OutputDebugStringA("Final exe verification passed!\n");
@@ -591,7 +590,7 @@ bool file_updater::move_current_process_file() const {
   }
 
   throw std::runtime_error(
-      "Failed to move current process file after 5 attempts from " +
+      "\345\260\235\350\257\225 5 \346\254\241\345\220\216\344\273\215\346\227\240\346\263\225\347\247\273\345\212\250\345\275\223\345\211\215\350\277\233\347\250\213\346\226\207\344\273\266\357\274\214\345\216\237\350\267\257\345\276\204\357\274\232" +
       this->process_file_.string() + " to " +
       this->dead_process_file_.string());
 }
@@ -613,7 +612,7 @@ void file_updater::restore_current_process_file() const {
                    this->process_file_.wstring().c_str(),
                    MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
     const DWORD error = GetLastError();
-    throw std::runtime_error("Failed to restore process file from " +
+    throw std::runtime_error("\346\201\242\345\244\215\350\277\233\347\250\213\346\226\207\344\273\266\345\244\261\350\264\245\357\274\214\345\216\237\350\267\257\345\276\204\357\274\232" +
                              this->dead_process_file_.string() + " to " +
                              this->process_file_.string() +
                              " (error: " + std::to_string(error) + ")");

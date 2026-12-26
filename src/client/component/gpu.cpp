@@ -116,10 +116,9 @@ void set_preference(const int preference) {
       preferences.c_str(),
       static_cast<DWORD>((preferences.size() + 1) * sizeof(wchar_t)));
 
-  if (MessageBoxA(nullptr,
-                  "The game needs to restart to switch graphics cards.\n\n"
-                  "Restart now?",
-                  "Graphics Card",
+  if (MessageBoxW(nullptr,
+                  L"\u6e38\u620f\u9700\u8981\u91cd\u542f\u624d\u80fd\u5207\u6362\u663e\u5361\u3002\n\n\u73b0\u5728\u91cd\u542f\u5417\uff1f",
+                  L"\u5207\u6362\u663e\u5361",
                   MB_OKCANCEL | MB_ICONQUESTION | MB_TOPMOST |
                       MB_SETFOREGROUND) == IDOK) {
     exception::restart_game();

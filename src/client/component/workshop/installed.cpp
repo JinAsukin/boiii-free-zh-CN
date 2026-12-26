@@ -302,7 +302,7 @@ std::filesystem::path install_folder(const std::filesystem::path &download,
 bool delete_installed(const std::string_view &id, std::string &error) {
   if (is_any_download_active() &&
       (queue::current_id().empty() || queue::current_id() == id)) {
-    error = "Wait for the current download to finish.";
+    error = "\350\257\267\347\255\211\345\276\205\345\275\223\345\211\215\344\270\213\350\275\275\345\256\214\346\210\220\343\200\202";
     return false;
   }
 
@@ -313,7 +313,7 @@ bool delete_installed(const std::string_view &id, std::string &error) {
       continue;
     found = true;
     if (is_loaded_by_game(item)) {
-      error = "Unload the mod/map before deleting it.";
+      error = "\350\257\267\345\205\210\345\215\270\350\275\275\350\257\245\346\250\241\347\273\204/\345\234\260\345\233\276\357\274\214\345\206\215\345\210\240\351\231\244\343\200\202";
       return false;
     }
 
@@ -323,14 +323,14 @@ bool delete_installed(const std::string_view &id, std::string &error) {
     std::filesystem::remove_all(trash, ec);
     std::filesystem::rename(item.path, trash, ec);
     if (ec) {
-      error = "Files are in use. Restart the game and try again.";
+      error = "\346\226\207\344\273\266\346\255\243\345\234\250\350\242\253\345\215\240\347\224\250\343\200\202\350\257\267\351\207\215\345\220\257\346\270\270\346\210\217\345\220\216\351\207\215\350\257\225\343\200\202";
       return false;
     }
     std::filesystem::remove_all(trash, ec);
   }
 
   if (!found) {
-    error = "Item is not installed.";
+    error = "\346\234\252\345\256\211\350\243\205\350\257\245\347\211\251\345\223\201\343\200\202";
     return false;
   }
   scheduler::once(reload_now, scheduler::pipeline::main);
@@ -370,9 +370,9 @@ public:
           reload_now();
           toast::success("Workshop",
                          titles.size() == 1
-                             ? titles[0] + " is now available."
+                             ? titles[0] + " \347\216\260\345\217\257\344\275\277\347\224\250\343\200\202"
                              : std::to_string(titles.size()) +
-                                   " downloaded items are now available.");
+                                   " \344\270\252\345\267\262\344\270\213\350\275\275\347\211\251\345\223\201\347\216\260\345\217\257\344\275\277\347\224\250\343\200\202");
         },
         scheduler::pipeline::main, 2s);
   }

@@ -93,7 +93,7 @@ download_with_steamcmd(const download_job &job,
       }
       tracker.update(steamcmd);
       download_status status{tracker.committing()
-                                 ? "Finishing download..."
+                                 ? "\346\255\243\345\234\250\345\256\214\346\210\220\344\270\213\350\275\275..."
                                  : "Downloading (SteamCMD)..."};
       if (tracker.started()) {
         status.downloaded = tracker.installed_bytes();
@@ -122,7 +122,7 @@ download_result run_download(const std::string_view &id, game::ZoneType type,
   if (launcher_downloading.load()) {
     scheduler::once(
         [] {
-          toast::warn("Workshop", "Wait for the launcher download to finish.");
+          toast::warn("Workshop", "\350\257\267\347\255\211\345\276\205\345\220\257\345\212\250\345\231\250\344\270\213\350\275\275\345\256\214\346\210\220\343\200\202");
         },
         scheduler::pipeline::main);
     return download_result::failed;
@@ -132,7 +132,7 @@ download_result run_download(const std::string_view &id, game::ZoneType type,
   cancel_requested = false;
   const workshop_info info = get_steam_workshop_info(id);
   const std::string title =
-      info.title.empty() ? std::format("Workshop item {}", id) : info.title;
+      info.title.empty() ? std::format("\345\210\233\346\204\217\345\267\245\345\235\212\347\211\251\345\223\201 {}", id) : info.title;
 
   download_job job{std::string(id), type, &cancel_requested, nullptr, {}};
   job.report = [&](const download_status &status) {
@@ -154,7 +154,7 @@ download_result run_download(const std::string_view &id, game::ZoneType type,
     }
     imgui_overlay::update(state);
   };
-  job.report({"Connecting to Steam..."});
+  job.report({"\346\255\243\345\234\250\350\277\236\346\216\245 Steam..."});
 
   const download_result result = download_item(job);
   imgui_overlay::clear();
@@ -171,16 +171,15 @@ download_result run_download(const std::string_view &id, game::ZoneType type,
         [title, reconnect, more] {
           if (!reconnect.empty() && !more) {
             imgui_overlay::show_confirmation(
-                "Download Complete",
-                title + " downloaded successfully!\n\nDo you want to connect "
-                        "to the server?",
+                "\344\270\213\350\275\275\345\256\214\346\210\220",
+                title + " \344\270\213\350\275\275\346\210\220\345\212\237\357\274\201\n\n\346\230\257\345\220\246\350\277\236\346\216\245\345\210\260\346\234\215\345\212\241\345\231\250\357\274\237",
                 [reconnect] {
                   game::cbuf::Cbuf_AddText(
                       game::LOCAL_CLIENT_0,
                       utils::string::va("connect %s\n", reconnect.c_str()));
                 });
           } else {
-            toast::success("Download finished", title + " is ready.");
+            toast::success("\344\270\213\350\275\275\345\256\214\346\210\220", title + " \345\267\262\345\260\261\347\273\252\343\200\202");
           }
         },
         scheduler::pipeline::main);
@@ -201,21 +200,19 @@ download_result run_download(const std::string_view &id, game::ZoneType type,
 const char *describe(const download_result result) {
   switch (result) {
   case download_result::success:
-    return "Download complete.";
+    return "\344\270\213\350\275\275\345\256\214\346\210\220\343\200\202";
   case download_result::cancelled:
-    return "Download cancelled.";
+    return "\344\270\213\350\275\275\345\267\262\345\217\226\346\266\210\343\200\202";
   case download_result::no_space:
-    return "Not enough disk space for this download.";
+    return "\347\243\201\347\233\230\347\251\272\351\227\264\344\270\215\350\266\263\357\274\214\346\227\240\346\263\225\344\270\213\350\275\275\343\200\202";
   case download_result::setup_failed:
-    return "SteamCMD could not be set up. Check your internet connection.";
+    return "\346\227\240\346\263\225\351\205\215\347\275\256 SteamCMD\357\274\214\350\257\267\346\243\200\346\237\245\347\275\221\347\273\234\350\277\236\346\216\245\343\200\202";
   case download_result::install_failed:
-    return "The download could not be moved into the game folder.";
+    return "\346\227\240\346\263\225\345\260\206\344\270\213\350\275\275\345\206\205\345\256\271\347\247\273\345\212\250\345\210\260\346\270\270\346\210\217\346\226\207\344\273\266\345\244\271\343\200\202";
   case download_result::missing_libraries:
-    return "SteamCMD needs 32-bit libraries on Linux. Install lib32gcc-s1 "
-           "(Debian/Ubuntu), glibc.i686 and libgcc.i686 (Fedora) or "
-           "lib32-gcc-libs (Arch), then try again.";
+    return "SteamCMD \345\234\250 Linux \344\270\212\351\234\200\350\246\201 32 \344\275\215\350\277\220\350\241\214\345\272\223\343\200\202\350\257\267\345\205\210\345\256\211\350\243\205 lib32gcc-s1\357\274\210Debian/Ubuntu\357\274\211\343\200\201glibc.i686 \345\222\214 libgcc.i686\357\274\210Fedora\357\274\211\346\210\226 lib32-gcc-libs\357\274\210Arch\357\274\211\357\274\214\347\204\266\345\220\216\351\207\215\350\257\225\343\200\202";
   default:
-    return "The workshop item could not be downloaded.";
+    return "\346\227\240\346\263\225\344\270\213\350\275\275\350\257\245\345\210\233\346\204\217\345\267\245\345\235\212\347\211\251\345\223\201\343\200\202";
   }
 }
 
@@ -255,7 +252,7 @@ download_result download_item(const download_job &job,
       if (job.pause && job.pause->load()) {
         status.message = "Paused";
       } else if (!status.downloaded) {
-        status.message = "Preparing download...";
+        status.message = "\346\255\243\345\234\250\345\207\206\345\244\207\344\270\213\350\275\275...";
       } else if (progress.retrying) {
         status.message = "Retrying...";
       }

@@ -449,8 +449,8 @@ void request_catalog_page(const std::string_view &query, int page,
     if (request == catalog_request) {
       status.has_more = items.size() >= PAGE_SIZE;
       status.loading = false;
-      status.error = items.empty() ? (query.empty() ? "No items on this page."
-                                                    : "No search results.")
+      status.error = items.empty() ? (query.empty() ? "\346\255\244\351\241\265\346\262\241\346\234\211\347\211\251\345\223\201\343\200\202"
+                                                    : "\346\262\241\346\234\211\346\220\234\347\264\242\347\273\223\346\236\234\343\200\202")
                                    : "";
       ++status.generation;
       catalog_failed_at = std::chrono::steady_clock::now();

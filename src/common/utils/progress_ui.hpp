@@ -33,10 +33,10 @@ public:
 
 private:
   struct shared_state {
-    std::string title = "BOIII Updater";
+    std::string title = "BOIII \346\233\264\346\226\260\345\231\250";
     std::string line1;
     std::string line2;
-    std::string btn_text = "Cancel";
+    std::string btn_text = "\345\217\226\346\266\210";
     size_t progress_current = 0;
     size_t progress_max = 0;
     bool marquee = false;

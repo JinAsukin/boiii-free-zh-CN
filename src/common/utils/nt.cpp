@@ -323,11 +323,11 @@ void relaunch_self() {
     OutputDebugStringA(
         ("Failed to relaunch process, error: " + std::to_string(error) + "\n")
             .c_str());
-    MessageBoxA(
+    MessageBoxW(
         nullptr,
-        ("Failed to relaunch process. Error code: " + std::to_string(error))
+        (L"\u91cd\u65b0\u542f\u52a8\u8fdb\u7a0b\u5931\u8d25\u3002\u9519\u8bef\u7801\uff1a" + std::to_wstring(error))
             .c_str(),
-        "Update Error", MB_OK | MB_ICONERROR);
+        L"\u66f4\u65b0\u9519\u8bef", MB_OK | MB_ICONERROR);
   } else {
     OutputDebugStringA("Successfully launched new process\n");
   }

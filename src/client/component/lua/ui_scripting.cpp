@@ -61,24 +61,10 @@ bool show_unsafe_lua_dialog() {
     return unsafe_lua_approved_for_session.load(std::memory_order_acquire);
   }
 
-  const int32_t result = MessageBoxA(
+  const int32_t result = MessageBoxW(
       nullptr,
-      "The map/mod you are playing tried to run code that can be "
-      "unsafe.\n\n"
-      "This can include:\n"
-      "  - Writing or reading files on your system\n"
-      "  - Accessing environment variables\n"
-      "  - Running system commands\n"
-      "  - Loading DLLs\n\n"
-      "These features are usually used for storing data across games, "
-      "integrating third party software like Discord, or fetching data "
-      "from a server.\n\n"
-      "However, malicious mods could use these to harm your system.\n\n"
-      "Do you want to enable unsafe lua functions for this session?\n\n"
-      "Click 'Yes' to enable for this session only.\n"
-      "Click 'No' to keep them blocked (recommended if you don't trust "
-      "this mod).",
-      "Unsafe Lua Function Called",
+      L"\u4f60\u6b63\u5728\u6e38\u73a9\u7684\u5730\u56fe/\u6a21\u7ec4\u5c1d\u8bd5\u8fd0\u884c\u53ef\u80fd\u4e0d\u5b89\u5168\u7684\u4ee3\u7801\u3002\n\n\u8fd9\u53ef\u80fd\u5305\u62ec\uff1a\n  - \u5728\u4f60\u7684\u7cfb\u7edf\u4e0a\u8bfb\u5199\u6587\u4ef6\n  - \u8bbf\u95ee\u73af\u5883\u53d8\u91cf\n  - \u8fd0\u884c\u7cfb\u7edf\u547d\u4ee4\n  - \u52a0\u8f7d DLL\n\n\u8fd9\u4e9b\u529f\u80fd\u901a\u5e38\u7528\u4e8e\u8de8\u6e38\u620f\u4fdd\u5b58\u6570\u636e\u3001\u96c6\u6210 Discord \u7b49\u7b2c\u4e09\u65b9\u8f6f\u4ef6\uff0c\u6216\u4ece\u670d\u52a1\u5668\u83b7\u53d6\u6570\u636e\u3002\n\n\u4f46\u6076\u610f\u6a21\u7ec4\u4e5f\u53ef\u80fd\u5229\u7528\u5b83\u4eec\u5371\u5bb3\u4f60\u7684\u7cfb\u7edf\u3002\n\n\u8981\u4e3a\u672c\u6b21\u4f1a\u8bdd\u542f\u7528\u4e0d\u5b89\u5168\u7684 Lua \u51fd\u6570\u5417\uff1f\n\n\u70b9\u51fb\u300c\u662f\u300d\u4ec5\u5bf9\u672c\u6b21\u4f1a\u8bdd\u542f\u7528\u3002\n\u70b9\u51fb\u300c\u5426\u300d\u4fdd\u6301\u7981\u7528\uff08\u5982\u679c\u4f60\u4e0d\u4fe1\u4efb\u8be5\u6a21\u7ec4\uff0c\u5efa\u8bae\u9009\u62e9\u6b64\u9879\uff09\u3002",
+      L"\u8c03\u7528\u4e86\u4e0d\u5b89\u5168\u7684 Lua \u51fd\u6570",
       MB_YESNO | MB_ICONWARNING | MB_TOPMOST | MB_SETFOREGROUND);
 
   if (result == IDYES) {

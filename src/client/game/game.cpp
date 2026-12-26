@@ -6,6 +6,7 @@
 #include <utils/flags.hpp>
 #include <utils/io.hpp>
 #include <utils/properties.hpp>
+#include <utils/string.hpp>
 
 #include <combaseapi.h>
 
@@ -23,7 +24,8 @@ void show_error(const std::string &text, const std::string &title) {
   } else if (is_headless()) {
     puts(text.data());
   } else {
-    MessageBoxA(nullptr, text.data(), title.data(),
+    MessageBoxW(nullptr, utils::string::utf8_to_wide(text).c_str(),
+                utils::string::utf8_to_wide(title).c_str(),
                 MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);
   }
 }

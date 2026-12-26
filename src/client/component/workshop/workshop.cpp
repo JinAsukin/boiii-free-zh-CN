@@ -89,7 +89,7 @@ void dlc_popup_thread_func() {
             game::ui::UI_OpenErrorPopupWithMessage(
                 game::LOCAL_CLIENT_0, game::errorCode::UI,
                 utils::string::va(
-                    "Missing DLC map: %s\n\nOpening download page...\n%s",
+                    "\347\274\272\345\260\221 DLC \345\234\260\345\233\276\357\274\232%s\n\n\346\255\243\345\234\250\346\211\223\345\274\200\344\270\213\350\275\275\351\241\265\351\235\242...\n%s",
                     map_copy.c_str(), link));
           },
           scheduler::pipeline::main);
@@ -1217,14 +1217,14 @@ void offer_download(game::ZoneType zoneType, const std::string_view &name,
                     const std::string_view &workshop_id) {
   const workshop_info info = get_steam_workshop_info(workshop_id);
   std::string message =
-      std::format("{}  '{}' was not found.\n", game::toString(zoneType), name);
+      std::format("{}  \346\234\252\346\211\276\345\210\260 '{}'\343\200\202\n", game::toString(zoneType), name);
   if (name != workshop_id)
-    message += std::format("Workshop ID: {}\n", workshop_id);
+    message += std::format("\345\210\233\346\204\217\345\267\245\345\235\212 ID\357\274\232{}\n", workshop_id);
   if (!info.title.empty())
     message += "Title: " + info.title + "\n";
   if (info.file_size > 0)
     message += "Size: " + human_readable_size(info.file_size) + "\n";
-  message += "\nDo you want to download it from the Steam Workshop?";
+  message += "\n\346\230\257\345\220\246\350\246\201\344\273\216 Steam \345\210\233\346\204\217\345\267\245\345\235\212\344\270\213\350\275\275\357\274\237";
   imgui_overlay::show_confirmation(
       std::format("Download {}?", game::toString(zoneType)), message,
       [id = std::string(workshop_id), zoneType] {
@@ -1265,14 +1265,13 @@ bool start_fastdl(game::ZoneType zoneType, const std::string_view &name,
             game::ugc::UGC_LoadPools_Impl();
             const std::string reconnect = get_pending_download_reconnect();
             if (reconnect.empty()) {
-              toast::success("Download finished", title + " is ready.");
+              toast::success("\344\270\213\350\275\275\345\256\214\346\210\220", title + " \345\267\262\345\260\261\347\273\252\343\200\202");
               return;
             }
             imgui_overlay::show_confirmation(
-                "Download Complete",
+                "\344\270\213\350\275\275\345\256\214\346\210\220",
                 title +
-                    " downloaded successfully!\n\nDo you want to connect to "
-                    "the server?",
+                    " \344\270\213\350\275\275\346\210\220\345\212\237\357\274\201\n\n\346\230\257\345\220\246\350\277\236\346\216\245\345\210\260\346\234\215\345\212\241\345\231\250\357\274\237",
                 [reconnect] {
                   game::cbuf::Cbuf_AddText(
                       game::LOCAL_CLIENT_0,
@@ -1297,8 +1296,7 @@ bool is_busy_downloading() {
         [] {
           game::ui::UI_OpenErrorPopupWithMessage(
               game::LOCAL_CLIENT_0, game::errorCode::UI,
-              "You are already downloading an item in the background. You can "
-              "download only one item at a time.");
+              "\344\275\240\345\267\262\345\234\250\345\220\216\345\217\260\344\270\213\350\275\275\344\270\200\344\270\252\347\211\251\345\223\201\357\274\214\345\220\214\346\227\266\345\217\252\350\203\275\344\270\213\350\275\275\344\270\200\344\270\252\347\211\251\345\223\201\343\200\202");
         },
         scheduler::pipeline::main);
     return true;
@@ -1317,10 +1315,8 @@ void report_version_mismatch(game::ZoneType zoneType,
       utils::string::is_numeric(workshop_id.data())) {
     const std::string id(workshop_id);
     imgui_overlay::show_confirmation(
-        std::format("{} update needed", game::toString(zoneType)),
-        std::format("This server runs a newer version of the {} than "
-                    "yours.\n\nDownload the latest version from the Workshop "
-                    "now?",
+        std::format("{} \351\234\200\350\246\201\346\233\264\346\226\260", game::toString(zoneType)),
+        std::format("\346\255\244\346\234\215\345\212\241\345\231\250\350\277\220\350\241\214\347\232\204 {} \347\211\210\346\234\254\346\257\224\344\275\240\347\232\204\346\226\260\343\200\202\n\n\347\216\260\345\234\250\344\273\216\345\210\233\346\204\217\345\267\245\345\235\212\344\270\213\350\275\275\346\234\200\346\226\260\347\211\210\346\234\254\345\220\227\357\274\237",
                     what),
         [id, zoneType] { start_download(id, zoneType); });
     return;
@@ -1328,17 +1324,13 @@ void report_version_mismatch(game::ZoneType zoneType,
 
   std::string message;
   if (local_built && server_built > local_built) {
-    message = std::format("This server runs a newer version of the {} than "
-                          "yours. Get the updated version to join.",
+    message = std::format("\346\255\244\346\234\215\345\212\241\345\231\250\350\277\220\350\241\214\347\232\204 {} \347\211\210\346\234\254\346\257\224\344\275\240\347\232\204\346\226\260\343\200\202\350\257\267\350\216\267\345\217\226\346\233\264\346\226\260\347\211\210\346\234\254\345\220\216\345\206\215\345\212\240\345\205\245\343\200\202",
                           what);
   } else if (server_built && local_built > server_built) {
-    message = std::format("This server runs an older version of the {} than "
-                          "yours. The server owner needs to update it before "
-                          "you can join.",
+    message = std::format("\346\255\244\346\234\215\345\212\241\345\231\250\350\277\220\350\241\214\347\232\204 {} \347\211\210\346\234\254\346\257\224\344\275\240\347\232\204\346\227\247\343\200\202\351\234\200\350\246\201\346\234\215\345\212\241\345\231\250\344\270\273\346\233\264\346\226\260\345\220\216\346\211\215\350\203\275\345\212\240\345\205\245\343\200\202",
                           what);
   } else {
-    message = std::format("Your files for the {} don't match this server's. "
-                          "Reinstall it to fix this.",
+    message = std::format("\344\275\240\347\232\204 {} \346\226\207\344\273\266\344\270\216\346\255\244\346\234\215\345\212\241\345\231\250\344\270\215\345\214\271\351\205\215\343\200\202\351\207\215\346\226\260\345\256\211\350\243\205\345\215\263\345\217\257\344\277\256\345\244\215\343\200\202",
                           what);
   }
   scheduler::once(
@@ -1366,8 +1358,7 @@ bool check_valid_usermap_id(const std::string_view &mapname,
           [] {
             game::ui::UI_OpenErrorPopupWithMessage(
                 game::LOCAL_CLIENT_0, game::errorCode::UI,
-                "You are already downloading a map in the background. You can "
-                "download only one item at a time.");
+                "\344\275\240\345\267\262\345\234\250\345\220\216\345\217\260\344\270\213\350\275\275\344\270\200\345\274\240\345\234\260\345\233\276\357\274\214\345\220\214\346\227\266\345\217\252\350\203\275\344\270\213\350\275\275\344\270\200\344\270\252\347\211\251\345\223\201\343\200\202");
           },
           scheduler::pipeline::main);
       return false;
@@ -1402,9 +1393,7 @@ bool check_valid_usermap_id(const std::string_view &mapname,
               game::ui::UI_OpenErrorPopupWithMessage(
                   game::LOCAL_CLIENT_0, game::errorCode::UI,
                   utils::string::va(
-                      "Missing usermap: %s\n\nThis server did not provide "
-                      "FastDL\n\nSubscribe on Steam "
-                      "Workshop, or ask the server to set sv_wwwBaseURL.",
+                      "\347\274\272\345\260\221\347\224\250\346\210\267\345\234\260\345\233\276\357\274\232%s\n\n\346\255\244\346\234\215\345\212\241\345\231\250\346\234\252\346\217\220\344\276\233 FastDL\n\n\350\257\267\345\234\250 Steam \345\210\233\346\204\217\345\267\245\345\235\212\350\256\242\351\230\205\357\274\214\346\210\226\350\257\267\346\234\215\345\212\241\345\231\250\350\256\276\347\275\256 sv_wwwBaseURL\343\200\202",
                       name_copy.c_str()));
             },
             scheduler::pipeline::main);
@@ -1519,7 +1508,7 @@ void com_error_missing_map_stub(const char *file, int line,
       std::scoped_lock lock(reconnect_guard_mutex);
       if (last_auto_reconnect_target == addr_str) {
         last_auto_reconnect_target.clear();
-        game::com::Com_Error_(file, line, code, "%s", "Missing map!");
+        game::com::Com_Error_(file, line, code, "%s", "\347\274\272\345\260\221\345\234\260\345\233\276\357\274\201");
         return;
       }
       last_auto_reconnect_target = addr_str;
@@ -1539,12 +1528,11 @@ void com_error_missing_map_stub(const char *file, int line,
         scheduler::pipeline::main, 3s);
 
     game::com::Com_Error_(file, line, code, "%s",
-                          "You don't have this map. Reconnecting to download "
-                          "it...");
+                          "\344\275\240\346\262\241\346\234\211\350\277\231\345\274\240\345\234\260\345\233\276\343\200\202\346\255\243\345\234\250\351\207\215\346\226\260\350\277\236\346\216\245\344\273\245\350\277\233\350\241\214\344\270\213\350\275\275...");
     return;
   }
 
-  game::com::Com_Error_(file, line, code, "%s", "Missing map!");
+  game::com::Com_Error_(file, line, code, "%s", "\347\274\272\345\260\221\345\234\260\345\233\276\357\274\201");
 }
 
 #ifndef NDEBUG
@@ -1620,21 +1608,17 @@ public:
     if (game::is_client()) {
       workshop_retry_attempts = game::register_dvar_int(
           "workshop_retry_attempts", 30, 1, 1000, game::dvarFlags_e::ARCHIVE,
-          "Number of connection retry attempts for workshop downloads "
-          "(default "
-          "15, increase for slow connections)");
+          "\345\210\233\346\204\217\345\267\245\345\235\212\344\270\213\350\275\275\347\232\204\350\277\236\346\216\245\351\207\215\350\257\225\346\254\241\346\225\260\357\274\210\351\273\230\350\256\244 15\357\274\214\346\205\242\351\200\237\347\275\221\347\273\234\345\217\257\351\200\202\345\275\223\350\260\203\345\244\247\357\274\211");
       workshop_timeout = game::register_dvar_int(
           "workshop_timeout", 300, 60, 3600, game::dvarFlags_e::ARCHIVE,
-          "Download timeout in seconds for workshop items (reserved for "
-          "future "
-          "use)");
+          "\345\210\233\346\204\217\345\267\245\345\235\212\347\211\251\345\223\201\347\232\204\344\270\213\350\275\275\350\266\205\346\227\266\346\227\266\351\227\264\357\274\210\347\247\222\357\274\214\351\242\204\347\225\231\345\212\237\350\203\275\357\274\211");
 
       dlc_popup_thread_obj = std::thread(dlc_popup_thread_func);
 
       command::add("userContentReload", [](const command::params &params) {
         game::ugc::UGC_LoadPools_Impl();
         if (!game::is_server())
-          toast::info("Workshop", "User content reloaded");
+          toast::info("Workshop", "\347\224\250\346\210\267\345\206\205\345\256\271\345\267\262\351\207\215\346\226\260\345\212\240\350\275\275");
       });
       command::add("workshop_config", [](const command::params &params) {
         printf("[ Workshop ] workshop_retry_attempts: %d (set in game or "

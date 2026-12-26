@@ -208,8 +208,8 @@
     }
     if (workshopViewToggleBtn) {
       workshopViewToggleBtn.textContent = single
-        ? "Two columns"
-        : "Single column";
+        ? "双列"
+        : "单列";
       workshopViewToggleBtn.setAttribute(
         "aria-pressed",
         single ? "true" : "false"
@@ -730,7 +730,7 @@
     if (!pop) return;
     var t = document.getElementById("messagePopupTitle");
     var b = document.getElementById("messagePopupBody");
-    if (t) t.textContent = title || "Message";
+    if (t) t.textContent = title || "提示";
     if (b) b.textContent = body || "";
     pop.classList.add("active");
   }
@@ -740,10 +740,10 @@
     if (!popup) return;
     var t = document.getElementById("confirmPopupTitle");
     var b = document.getElementById("confirmPopupBody");
-    if (t) t.textContent = title || "Confirm";
+    if (t) t.textContent = title || "确认";
     if (b) b.innerHTML = body || "";
     document.getElementById("confirmPopupConfirm").textContent =
-      confirmLabel || "Confirm";
+      confirmLabel || "确认";
     popup.classList.add("active");
     var done = false;
     function close() {
@@ -861,11 +861,11 @@
         pollWorkshopBrowseResults();
       } else {
         workshopBrowseLoading = false;
-        showWorkshopEmpty("Workshop browsing is not available.");
+        showWorkshopEmpty("工坊浏览不可用。");
       }
     } catch (e) {
       workshopBrowseLoading = false;
-      showWorkshopEmpty("Workshop browsing failed to start.");
+      showWorkshopEmpty("工坊浏览启动失败。");
     }
   }
 
@@ -887,11 +887,11 @@
         pollWorkshopBrowseResults();
       } else {
         workshopBrowseLoading = false;
-        showWorkshopEmpty("Workshop search is not available.");
+        showWorkshopEmpty("工坊搜索不可用。");
       }
     } catch (e) {
       workshopBrowseLoading = false;
-      showWorkshopEmpty("Workshop search failed to start.");
+      showWorkshopEmpty("工坊搜索启动失败。");
     }
   }
 
@@ -941,7 +941,7 @@
         clearInterval(pollInterval);
         _workshopBrowsePollInterval = null;
         workshopBrowseLoading = false;
-        workshopBrowseError = "Loading workshop items took too long.";
+        workshopBrowseError = "加载工坊物品超时。";
         if (workshopBrowseItems.length > 0) renderWorkshopBrowse();
         else showWorkshopEmpty(workshopBrowseError);
       }
@@ -954,13 +954,13 @@
     if (workshopBrowsePagination)
       workshopBrowsePagination.style.display = "none";
     workshopBrowseGrid.innerHTML =
-      '<div class="workshop-loading"><div class="loading-spinner"></div><span>Loading workshop items...</span></div>';
+      '<div class="workshop-loading"><div class="loading-spinner"></div><span>正在加载工坊物品...</span></div>';
   }
 
   function showWorkshopEmpty(message) {
     workshopBrowseGrid.innerHTML =
       '<div class="workshop-browse-empty"><div class="workshop-browse-empty-icon">\u2715</div><div>' +
-      escapeHtml(message || "No items found") +
+      escapeHtml(message || "未找到物品") +
       "</div></div>";
     if (workshopBrowsePagination)
       workshopBrowsePagination.style.display = "none";
@@ -1055,8 +1055,8 @@
       }
       showWorkshopEmpty(
         workshopBrowseMode === "search"
-          ? "No items match your search"
-          : "No workshop items available"
+          ? "没有符合搜索条件的物品"
+          : "暂无工坊物品"
       );
       return;
     }
@@ -1115,9 +1115,9 @@
       var installed = findLibraryItem(it.id);
       var buttonLabel = installed
         ? installed.needsUpdate
-          ? "Update"
-          : "Installed"
-        : "Download";
+          ? "更新"
+          : "已安装"
+        : "下载";
 
       var contentHtml =
         '<div class="workshop-item-content">' +
@@ -1158,7 +1158,7 @@
         (function (img) {
           img.onerror = function () {
             this.onerror = null;
-            this.parentNode.innerHTML = '<div class="no-image">No Image</div>';
+            this.parentNode.innerHTML = '<div class="no-image">无图片</div>';
           };
         })(cardImg);
       }
@@ -1255,7 +1255,7 @@
 
         var info = document.createElement("span");
         info.className = "page-info";
-        info.textContent = filteredItems.length + " items";
+        info.textContent = filteredItems.length + " 项";
         workshopBrowsePagination.appendChild(info);
       } else {
         workshopBrowsePagination.style.display = "none";
@@ -1274,16 +1274,16 @@
         mImg.onerror = function () {
           this.onerror = null;
           workshopModalImage.innerHTML =
-            '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:rgba(200,196,192,0.25);font-size:2rem;">No Image</div>';
+            '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:rgba(200,196,192,0.25);font-size:2rem;">无图片</div>';
         };
       }
     } else {
       workshopModalImage.innerHTML =
-        '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:rgba(200,196,192,0.25);font-size:2rem;">No Image</div>';
+        '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:rgba(200,196,192,0.25);font-size:2rem;">无图片</div>';
     }
 
     var modalRatingHtml =
-      '<span style="color:rgba(200,196,192,0.5);">N/A</span>';
+      '<span style="color:rgba(200,196,192,0.5);">无</span>';
     var mSr = parseInt(item.starRating, 10) || 0;
     if (mSr > 0) {
       var mStars = "";
@@ -1305,7 +1305,7 @@
         "/5)</span>";
     } else {
       modalRatingHtml =
-        '<span style="color:rgba(200,196,192,0.45);">Not enough ratings</span>';
+        '<span style="color:rgba(200,196,192,0.45);">评分不足</span>';
     }
 
     var modalSubsHtml = "";
@@ -1314,33 +1314,33 @@
     if (mSubs > 0 || mFavs > 0) {
       modalSubsHtml =
         '<div class="workshop-modal-info-item">' +
-        '<div class="workshop-modal-info-label">Popularity</div>' +
+        '<div class="workshop-modal-info-label">热度</div>' +
         '<div class="workshop-modal-info-value">' +
-        (mSubs > 0 ? mSubs.toLocaleString() + " subs" : "") +
+        (mSubs > 0 ? mSubs.toLocaleString() + " 订阅" : "") +
         (mSubs > 0 && mFavs > 0 ? " \u00B7 " : "") +
-        (mFavs > 0 ? mFavs.toLocaleString() + " favs" : "") +
+        (mFavs > 0 ? mFavs.toLocaleString() + " 收藏" : "") +
         "</div></div>";
     }
 
     var mSize = parseInt(item.file_size, 10) || 0;
     var modalSizeHtml =
       '<div class="workshop-modal-info-item">' +
-      '<div class="workshop-modal-info-label">Size</div>' +
+      '<div class="workshop-modal-info-label">大小</div>' +
       '<div class="workshop-modal-info-value" data-size-id="' +
       escapeHtml(item.id) +
       '">' +
-      (mSize > 0 ? formatSize(mSize) : "Checking...") +
+      (mSize > 0 ? formatSize(mSize) : "检查中...") +
       "</div></div>";
 
     workshopModalInfo.innerHTML =
       '<div class="workshop-modal-info-item">' +
-      '<div class="workshop-modal-info-label">Workshop ID</div>' +
+      '<div class="workshop-modal-info-label">工坊 ID</div>' +
       '<div class="workshop-modal-info-value" style="font-family:Consolas,monospace;">' +
       escapeHtml(item.id || "N/A") +
       "</div>" +
       "</div>" +
       '<div class="workshop-modal-info-item">' +
-      '<div class="workshop-modal-info-label">Rating</div>' +
+      '<div class="workshop-modal-info-label">评分</div>' +
       '<div class="workshop-modal-info-value">' +
       modalRatingHtml +
       "</div>" +
@@ -1349,7 +1349,7 @@
       modalSizeHtml;
 
     workshopModalDescription.innerHTML = convertBBCodeToHtml(
-      item.description || "No description available."
+      item.description || "暂无描述。"
     );
     workshopModalViewBtn.onclick = function () {
       try {
@@ -1373,7 +1373,7 @@
           label.textContent =
             parseInt(item.file_size, 10) > 0
               ? formatSize(item.file_size)
-              : "Unknown";
+              : "未知";
       });
     }
   }
@@ -1402,12 +1402,12 @@
         mImg.onerror = function () {
           this.onerror = null;
           libraryModalImage.innerHTML =
-            '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:rgba(200,196,192,0.25);font-size:2rem;">No Image</div>';
+            '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:rgba(200,196,192,0.25);font-size:2rem;">无图片</div>';
         };
       }
     } else {
       libraryModalImage.innerHTML =
-        '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:rgba(200,196,192,0.25);font-size:2rem;">No Image</div>';
+        '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:rgba(200,196,192,0.25);font-size:2rem;">无图片</div>';
     }
 
     var modalRatingHtml = "";
@@ -1424,7 +1424,7 @@
             : "rgba(239,68,68,0.9)";
       modalRatingHtml =
         '<div class="workshop-modal-info-item">' +
-        '<div class="workshop-modal-info-label">Rating</div>' +
+        '<div class="workshop-modal-info-label">评分</div>' +
         '<div class="workshop-modal-info-value"><span style="color:' +
         mColor +
         ';">' +
@@ -1439,7 +1439,7 @@
     if (mSubs > 0) {
       modalSubsHtml =
         '<div class="workshop-modal-info-item">' +
-        '<div class="workshop-modal-info-label">Subscribers</div>' +
+        '<div class="workshop-modal-info-label">订阅数</div>' +
         '<div class="workshop-modal-info-value">' +
         mSubs.toLocaleString() +
         "</div></div>";
@@ -1453,7 +1453,7 @@
       var sStr = formatSize(mSize);
       modalSizeHtml =
         '<div class="workshop-modal-info-item">' +
-        '<div class="workshop-modal-info-label">Size</div>' +
+        '<div class="workshop-modal-info-label">大小</div>' +
         '<div class="workshop-modal-info-value">' +
         sStr +
         "</div></div>";
@@ -1461,17 +1461,17 @@
 
     var modalTypeHtml =
       '<div class="workshop-modal-info-item">' +
-      '<div class="workshop-modal-info-label">Type</div>' +
+      '<div class="workshop-modal-info-label">类型</div>' +
       '<div class="workshop-modal-info-value">' +
       escapeHtml(
-        (item.type || "mod") + (item.source === "steam" ? " (Steam)" : "")
+        (item.type || "mod") + (item.source === "steam" ? "（Steam）" : "")
       ) +
       "</div></div>";
 
     libraryModalInfo.innerHTML =
       (item.id
         ? '<div class="workshop-modal-info-item">' +
-          '<div class="workshop-modal-info-label">Workshop ID</div>' +
+          '<div class="workshop-modal-info-label">工坊 ID</div>' +
           '<div class="workshop-modal-info-value" style="font-family:Consolas,monospace;">' +
           escapeHtml(String(item.id)) +
           "</div></div>"
@@ -1482,7 +1482,7 @@
       modalSizeHtml;
 
     libraryModalDescription.innerHTML = convertBBCodeToHtml(
-      item.description || "No description available."
+      item.description || "暂无描述。"
     );
 
     if (item.id && String(item.id).length > 0) {
@@ -1707,25 +1707,25 @@
         if (inst && inst.length > 0) {
           if (libraryItem && libraryItem.needsUpdate) {
             showConfirm(
-              "Update available",
+              "有可用更新",
               "<strong>" +
                 name +
-                "</strong> is installed and a newer version is on the Workshop. Update it now?",
+                "</strong> 已安装，且创意工坊上有更新版本。现在更新吗？",
               function () {
                 doStartWorkshopDownload(id, displayName, true);
               },
-              "Update"
+              "更新"
             );
           } else {
             showConfirm(
-              "Already installed",
+              "已安装",
               "<strong>" +
                 name +
-                "</strong> is already installed. Download it again to get the latest version or repair missing files?",
+                "</strong> 已安装。是否重新下载以获取最新版本或修复缺失文件？",
               function () {
                 doStartWorkshopDownload(id, displayName, true);
               },
-              "Reinstall"
+              "重新安装"
             );
           }
           return;
@@ -1735,18 +1735,18 @@
         update && ex.workshopUpdate
           ? ex.workshopUpdate(String(id))
           : ex.workshopDownload(String(id));
-      if (result && String(result).indexOf("Error:") === 0) {
-        showMessage("Workshop", String(result).replace(/^Error:\s*/, ""));
+      if (result && String(result).indexOf("错误：") === 0) {
+        showMessage("创意工坊", String(result).replace(/^错误：\s*/, ""));
         return;
       }
       var msgEl = document.getElementById("workshopStatusMessage");
       var detEl = document.getElementById("workshopStatusDetails");
       var pctEl = document.getElementById("workshopProgressPercent");
       if (msgEl) {
-        msgEl.textContent = "Initializing...";
+        msgEl.textContent = "正在初始化...";
         msgEl.style.color = "rgba(249,115,22,0.9)";
       }
-      if (detEl) detEl.textContent = "Workshop ID: " + id;
+      if (detEl) detEl.textContent = "工坊 ID：" + id;
       if (pctEl) pctEl.textContent = "";
       window._lastWorkshopTerminalState = "";
       window._wsMaxProgress = 0;
@@ -1756,7 +1756,7 @@
       workshopProgressFill.classList.add("indeterminate");
       workshopDownloadBtn.disabled = true;
       showProgress(
-        (update ? "Starting update for " : "Starting download for ") +
+        (update ? "正在更新 " : "正在下载 ") +
           (displayName || id) +
           "...",
         -1
@@ -1771,17 +1771,17 @@
   function startWorkshopDownload(id, displayName, update) {
     if (window._workshopPollInterval) {
       showConfirm(
-        "Download in progress",
-        'A download is already in progress. Stop it and download "' +
+        "正在下载",
+        '已有下载正在进行。是否停止当前下载并改为下载“' +
           (displayName || id) +
-          '" instead?',
+          '”？',
         function () {
           stopWorkshopDownloadCompletely();
           setTimeout(function () {
             doStartWorkshopDownload(id, displayName, update);
           }, 300);
         },
-        "Switch"
+        "切换"
       );
       return;
     }
@@ -1862,10 +1862,10 @@
           showProgress(status.message, -1, status.details);
         }
 
-        var isDone = status.message.indexOf("Done") !== -1;
-        var isError = status.message.indexOf("Error") !== -1;
-        var isCanceled = status.message.indexOf("Canceled") !== -1;
-        var isAlready = status.message.indexOf("Already installed") !== -1;
+        var isDone = status.message.indexOf("完成") !== -1;
+        var isError = status.message.indexOf("错误") !== -1;
+        var isCanceled = status.message.indexOf("取消") !== -1;
+        var isAlready = status.message.indexOf("已安装") !== -1;
 
         if (isDone || isError || isCanceled || isAlready) {
           if (window._workshopPollInterval) {
@@ -1879,22 +1879,22 @@
             if (isDone) {
               if (msgEl) msgEl.style.color = "rgba(34,197,94,0.9)";
               showMessage(
-                "Download Complete",
-                status.details || "Workshop item installed successfully."
+                "下载完成",
+                status.details || "工坊物品安装成功。"
               );
             } else if (isCanceled) {
               if (msgEl) msgEl.style.color = "rgba(250,204,21,0.9)";
             } else if (isAlready) {
               if (msgEl) msgEl.style.color = "rgba(249,115,22,0.9)";
               showMessage(
-                "Already Installed",
+                "已安装",
                 status.details ||
-                  "This item is already installed. Remove it first to reinstall."
+                  "此物品已安装。如需重新安装，请先将其移除。"
               );
             } else {
               if (msgEl) msgEl.style.color = "rgba(239,68,68,0.9)";
               showMessage(
-                "Workshop Error",
+                "工坊错误",
                 status.message + (status.details ? "\n" + status.details : "")
               );
             }
@@ -1930,7 +1930,7 @@
     var id = ((workshopId && workshopId.value) || "").replace(/^\s+|\s+$/g, "");
     if (!id) {
       if (workshopStatus)
-        workshopStatus.textContent = "Enter a Workshop ID or link.";
+        workshopStatus.textContent = "请输入工坊 ID 或链接。";
       return;
     }
     startWorkshopDownload(id, id);
@@ -2033,7 +2033,7 @@
     modsRefreshInFlight = refreshing;
     if (!workshopRefreshBtn) return;
     workshopRefreshBtn.disabled = refreshing;
-    workshopRefreshBtn.textContent = refreshing ? "Refreshing..." : "Refresh";
+    workshopRefreshBtn.textContent = refreshing ? "刷新中..." : "刷新";
   }
 
   function applyLibraryViewMode() {
@@ -2044,7 +2044,7 @@
       else modsGrid.classList.remove("list-view");
     }
     if (libraryViewToggleBtn) {
-      libraryViewToggleBtn.textContent = listMode ? "Grid View" : "List View";
+      libraryViewToggleBtn.textContent = listMode ? "网格视图" : "列表视图";
       libraryViewToggleBtn.setAttribute(
         "aria-pressed",
         listMode ? "true" : "false"
@@ -2106,7 +2106,7 @@
     var fill = document.getElementById("removeFill");
     if (!bar) return;
     bar.style.display = "block";
-    if (msg) msg.textContent = "Removing...";
+    if (msg) msg.textContent = "正在移除...";
     if (det) det.textContent = "";
     if (fill) {
       fill.style.width = "0%";
@@ -2132,11 +2132,11 @@
         var st = typeof sj === "string" ? JSON.parse(sj) : sj;
         if (
           st.message &&
-          (st.message.toLowerCase().indexOf("failed") !== -1 ||
-            st.message.toLowerCase().indexOf("error") !== -1)
+          (st.message.toLowerCase().indexOf("失败") !== -1 ||
+            st.message.toLowerCase().indexOf("错误") !== -1)
         )
           removalFailure = st.details || st.message;
-        if (msg) msg.textContent = st.message || "Removing...";
+        if (msg) msg.textContent = st.message || "正在移除...";
         if (det) det.textContent = st.details || "";
         if (fill) {
           if (st.progress >= 0 && st.progress <= 100) {
@@ -2159,7 +2159,7 @@
               fill.style.transform = "";
             }
             refreshModsGrid();
-            if (removalFailure) showMessage("Removal failed", removalFailure);
+            if (removalFailure) showMessage("移除失败", removalFailure);
           }, 150);
         }
       } catch (e) {}
@@ -2212,7 +2212,7 @@
           updateLibraryCount(0);
           showLibraryState(
             '<div class="loading-spinner"></div>',
-            "Scanning installed items..."
+            "正在扫描已安装项目..."
           );
         }
       }
@@ -2233,7 +2233,7 @@
           if (!modsItemsCache.length)
             showLibraryState(
               '<div class="empty-state-icon">&#9888;</div>',
-              "Error loading workshop items"
+              "加载工坊物品出错"
             );
         }
       }, 100);
@@ -2242,7 +2242,7 @@
       if (!modsItemsCache.length)
         showLibraryState(
           '<div class="empty-state-icon">&#9888;</div>',
-          "Error loading workshop items"
+          "加载工坊物品出错"
         );
     }
   }
@@ -2253,13 +2253,13 @@
     updateLibraryCount(visibleItems.length);
     if (!modsItemsCache || modsItemsCache.length === 0) {
       modsGrid.innerHTML =
-        '<div class="empty-state"><div class="empty-state-icon">&#128230;</div><div class="empty-state-text">No workshop items installed yet</div></div>';
+        '<div class="empty-state"><div class="empty-state-icon">&#128230;</div><div class="empty-state-text">尚未安装任何工坊物品</div></div>';
       if (modsPagination) modsPagination.style.display = "none";
       return;
     }
     if (visibleItems.length === 0) {
       modsGrid.innerHTML =
-        '<div class="empty-state"><div class="empty-state-icon">&#128269;</div><div class="empty-state-text">No installed items match your search</div></div>';
+        '<div class="empty-state"><div class="empty-state-icon">&#128269;</div><div class="empty-state-text">没有符合搜索条件的已安装项目</div></div>';
       if (modsPagination) modsPagination.style.display = "none";
       return;
     }
@@ -2285,11 +2285,11 @@
       var typeDiv = document.createElement("div");
       typeDiv.className = "mod-card-type";
       var typeText =
-        (item.type || "mod") + (item.source === "steam" ? " (Steam)" : "");
+        (item.type || "mod") + (item.source === "steam" ? "（Steam）" : "");
       if (item.needsUpdate) {
         typeDiv.innerHTML =
           typeText +
-          ' <span style="color:#ff7a2f;font-weight:bold;margin-left:4px;">&#x21bb; Update</span>';
+          ' <span style="color:#ff7a2f;font-weight:bold;margin-left:4px;">&#x21bb; 更新</span>';
       } else {
         typeDiv.textContent = typeText;
       }
@@ -2357,7 +2357,7 @@
         var viewBtn = document.createElement("button");
         viewBtn.className = "btn";
         viewBtn.type = "button";
-        viewBtn.textContent = "View";
+        viewBtn.textContent = "查看";
         viewBtn.setAttribute(
           "data-open-url",
           "https://steamcommunity.com/sharedfiles/filedetails/?id=" +
@@ -2374,7 +2374,7 @@
           updateBtn.style.fontWeight = "bold";
         }
         updateBtn.type = "button";
-        updateBtn.textContent = item.needsUpdate ? "Update Now" : "Update";
+        updateBtn.textContent = item.needsUpdate ? "立即更新" : "更新";
         (function (itemId, itemName) {
           updateBtn.onclick = function (e) {
             e.stopPropagation();
@@ -2387,22 +2387,22 @@
       var removeBtn = document.createElement("button");
       removeBtn.className = "btn btn-remove";
       removeBtn.type = "button";
-      removeBtn.textContent = "Remove";
+      removeBtn.textContent = "移除";
       (function (folderName, itemName, itemPath) {
         removeBtn.onclick = function (e) {
           e.stopPropagation();
           if (!folderName && !itemPath) {
-            showMessage("Remove", "Cannot remove: folder name is missing.");
+            showMessage("移除", "无法移除：缺少文件夹名称。");
             return;
           }
           var rb =
-            "Remove <strong>" +
+            "要从游戏文件夹中移除 <strong>" +
             (itemName || folderName).replace(/</g, "&lt;") +
-            "</strong> from your game folder?";
-          showConfirm("Remove workshop item", rb, function () {
+            "</strong> 吗？";
+          showConfirm("移除工坊物品", rb, function () {
             var ex = getExternal();
             if (!ex) {
-              showMessage("Remove", "Workshop remove is not available.");
+              showMessage("移除", "工坊移除功能不可用。");
               return;
             }
             var done = false;
@@ -2432,9 +2432,9 @@
               removeLibraryItemFromCache(folderName, itemPath);
               startRemoveProgressPoll();
             } else if (removeResult === "already_running") {
-              showMessage("Remove", "Another removal is already running.");
+              showMessage("移除", "另一个移除操作正在进行中。");
             } else {
-              showMessage("Remove", "Workshop remove is not available.");
+              showMessage("移除", "工坊移除功能不可用。");
             }
           });
         };
@@ -2480,7 +2480,7 @@
       if (totalPages > 1) {
         modsPagination.style.display = "flex";
         if (modsPageLabel)
-          modsPageLabel.textContent = "Page " + modsPage + " / " + totalPages;
+          modsPageLabel.textContent = "第 " + modsPage + " / " + totalPages;
         if (modsPrevPageBtn) modsPrevPageBtn.disabled = modsPage <= 1;
         if (modsNextPageBtn) modsNextPageBtn.disabled = modsPage >= totalPages;
       } else {
@@ -2532,16 +2532,16 @@
   document.getElementById("deleteAllModsBtn").onclick = function () {
     var items = modsItemsCache || [];
     var lh =
-      '<p style="margin:0 0 8px 0;">Remove <strong>' +
+      '<p style="margin:0 0 8px 0;">确定要从游戏文件夹中移除 <strong>' +
       items.length +
-      "</strong> workshop item" +
-      (items.length !== 1 ? "s" : "") +
-      " from your game folder? This cannot be undone.</p>";
+      "</strong> 个工坊物品" +
+      "" +
+      " 吗？此操作无法撤销。</p>";
     if (items.length > 0) {
       lh += '<ul class="confirm-item-list">';
       for (var ci = 0; ci < items.length; ci++) {
         var cItem = items[ci];
-        var cName = (cItem.name || cItem.folder || "Unknown").replace(
+        var cName = (cItem.name || cItem.folder || "未知").replace(
           /</g,
           "&lt;"
         );
@@ -2557,7 +2557,7 @@
       }
       lh += "</ul>";
     }
-    showConfirm("Delete all mods", lh, function () {
+    showConfirm("删除所有模组", lh, function () {
       var ex = getExternal();
       if (!ex) return;
       var done = false;
@@ -2577,7 +2577,7 @@
         renderModsPage();
         startRemoveProgressPoll();
       } else if (removeResult === "already_running") {
-        showMessage("Delete all mods", "Another removal is already running.");
+        showMessage("删除所有模组", "另一个移除操作正在进行中。");
       }
     });
   };
@@ -2587,7 +2587,7 @@
     try {
       var ex = getExternal();
       if (!ex || !ex.workshopList) {
-        if (wsStatus) wsStatus.textContent = "Cannot check updates.";
+        if (wsStatus) wsStatus.textContent = "无法检查更新。";
         return;
       }
       document.getElementById("checkUpdatesBtn").disabled = true;
@@ -2627,7 +2627,7 @@
             }
             if (toUpdate.length === 0) {
               document.getElementById("checkUpdatesBtn").disabled = false;
-              showMessage("Updates", "All items are up to date!");
+              showMessage("更新", "所有物品均为最新版本！");
               return;
             }
             workshopProgress.style.display = "block";
@@ -2660,9 +2660,9 @@
                     var st = typeof sj === "string" ? JSON.parse(sj) : sj;
                     if (
                       st.message &&
-                      (st.message.indexOf("Done") !== -1 ||
-                        st.message.indexOf("Error") !== -1 ||
-                        st.message.indexOf("Already installed") !== -1)
+                      (st.message.indexOf("完成") !== -1 ||
+                        st.message.indexOf("错误") !== -1 ||
+                        st.message.indexOf("已安装") !== -1)
                     ) {
                       clearInterval(upi);
                       idx++;
@@ -2707,7 +2707,7 @@
   function loadComponents() {
     var list = document.getElementById("componentsList");
     list.innerHTML =
-      '<div style="text-align:center;padding:16px;color:rgba(200,196,192,0.5);">Scanning files...</div>';
+      '<div style="text-align:center;padding:16px;color:rgba(200,196,192,0.5);">正在扫描文件...</div>';
     componentSelection = {
       campaign: false,
       multiplayer: false,
@@ -2739,8 +2739,8 @@
       };
       var installed = info.count > 0;
       var sizeText = installed
-        ? info.sizeHuman + " (" + info.count + " files)"
-        : "Not installed";
+        ? info.sizeHuman + " (" + info.count + " 个文件）"
+        : "未安装";
       var div = document.createElement("div");
       div.className = "component-item";
       if (!installed) div.style.opacity = "0.5";
@@ -2800,17 +2800,17 @@
     }
     if (selected.length === 0) {
       showMessage(
-        "Delete",
-        "No game modes selected or selected modes have no files."
+        "删除",
+        "未选择游戏模式，或所选模式没有文件。"
       );
       return;
     }
     hideManagePopup();
     showConfirm(
-      "Delete Game Modes",
-      "Are you sure you want to remove " +
+      "删除游戏模式",
+      "确定要移除 " +
         names.join(", ") +
-        "? This cannot be undone.",
+        " 吗？此操作无法撤销。",
       function () {
         try {
           var ex = getExternal();
@@ -2818,13 +2818,13 @@
             var result = ex.removeModeFiles(selected.join(","));
             var r = typeof result === "string" ? JSON.parse(result) : result;
             var msg =
-              "Removed " + r.removedCount + " files (" + r.removedSize + ")";
+              "已移除 " + r.removedCount + " 个文件（" + r.removedSize + ")";
             if (r.failedCount > 0)
-              msg += "\nFailed to remove " + r.failedCount + " files";
-            showMessage("Delete Complete", msg);
+              msg += "\n未能移除 " + r.failedCount + " 个文件";
+            showMessage("删除完成", msg);
           }
         } catch (e) {
-          showMessage("Error", "Failed to remove files: " + e.message);
+          showMessage("错误", "移除文件失败：" + e.message);
         }
       }
     );
@@ -2854,7 +2854,7 @@
       verifyResults.classList.remove("active");
       verifyResults.innerHTML = "";
       verifyStartBtn.style.display = "";
-      verifyStartBtn.textContent = "Start Verification";
+      verifyStartBtn.textContent = "开始校验";
       verifyCancelBtn.style.display = "none";
       verifyProgressFill2.style.width = "0%";
       verifyProgressPct.textContent = "0%";
@@ -2885,14 +2885,14 @@
       verifyResults.classList.add("active");
       if (!changedFiles || changedFiles.length === 0) {
         verifyResults.innerHTML =
-          '<div class="verify-results-ok">&#10004; All files verified — no changes detected.</div>';
+          '<div class="verify-results-ok">&#10004; 所有文件校验通过 —— 未检测到更改。</div>';
       } else {
         var html =
           '<div style="color:rgba(249,115,22,0.9);font-size:0.78rem;font-weight:600;margin-bottom:7px;">' +
           changedFiles.length +
-          " file" +
-          (changedFiles.length > 1 ? "s" : "") +
-          " with issues:</div>";
+          " 个文件" +
+          "" +
+          " 存在问题：</div>";
         html += '<div class="verify-results-bad">';
         for (var i = 0; i < changedFiles.length; i++) {
           var raw = changedFiles[i];
@@ -2958,12 +2958,12 @@
       try {
         var ex = getExternal();
         if (!ex) {
-          showMessage("Error", "Verification not available.");
+          showMessage("错误", "校验功能不可用。");
           return;
         }
         var result = ex.verifyGameFiles(selectedVerifyMode);
         if (result === "already_running") {
-          showMessage("Verify", "Verification is already running.");
+          showMessage("校验", "校验已在进行中。");
           return;
         }
         verifySeenRunning = false;
@@ -2996,11 +2996,11 @@
               verifyStatusMsg.textContent = st.message;
               verifyStatusMsg.style.color = "#ef4444";
               verifyStartBtn.style.display = "";
-              verifyStartBtn.textContent = "Close";
+              verifyStartBtn.textContent = "关闭";
               verifyStartBtn.onclick = function () {
                 hideVerifyPopup();
                 verifyStartBtn.onclick = startVerify;
-                verifyStartBtn.textContent = "Start Verification";
+                verifyStartBtn.textContent = "开始校验";
               };
               for (var k = 0; k < verifyModeBtns.length; k++)
                 verifyModeBtns[k].disabled = false;
@@ -3013,10 +3013,10 @@
             verifyStatusMsg.textContent = st.message || "";
             if (
               st.message &&
-              (st.message.indexOf("missing") !== -1 ||
-                st.message.indexOf("wrong size") !== -1 ||
-                st.message.indexOf("Not installed") !== -1 ||
-                st.message.indexOf("No files found") !== -1)
+              (st.message.indexOf("缺失") !== -1 ||
+                st.message.indexOf("大小不符") !== -1 ||
+                st.message.indexOf("未安装") !== -1 ||
+                st.message.indexOf("未找到文件") !== -1)
             ) {
               verifyStatusMsg.style.color = "#ef4444";
             } else {
@@ -3032,7 +3032,7 @@
               verifyProgressFill2.style.width = "100%";
               verifyProgressPct.textContent = "100%";
               var isBaseline =
-                st.message && st.message.indexOf("Baseline") !== -1;
+                st.message && st.message.indexOf("基线") !== -1;
               if (isBaseline) {
                 verifyResults.classList.add("active");
                 verifyResults.innerHTML =
@@ -3044,20 +3044,20 @@
               }
               for (var k = 0; k < verifyModeBtns.length; k++)
                 verifyModeBtns[k].disabled = false;
-              verifyStartBtn.textContent = "Verify Again";
+              verifyStartBtn.textContent = "再次校验";
               verifyStartBtn.style.display = "";
               verifyStartBtn.onclick = startVerify;
             } else if (
               !st.running &&
               st.message &&
-              (st.message.indexOf("Cancelled") !== -1 ||
-                st.message.indexOf("No game files") !== -1)
+              (st.message.indexOf("已取消") !== -1 ||
+                st.message.indexOf("没有游戏文件") !== -1)
             ) {
               clearInterval(verifyPollInterval);
               verifyPollInterval = null;
               verifyCancelBtn.style.display = "none";
               verifyStartBtn.style.display = "";
-              verifyStartBtn.textContent = "Start Verification";
+              verifyStartBtn.textContent = "开始校验";
               verifyStartBtn.onclick = startVerify;
               for (var k = 0; k < verifyModeBtns.length; k++)
                 verifyModeBtns[k].disabled = false;
@@ -3066,8 +3066,8 @@
         }, 200);
       } catch (e) {
         showMessage(
-          "Error",
-          "Failed to start verification: " + (e.message || "")
+          "错误",
+          "启动校验失败：" + (e.message || "")
         );
       }
     }
@@ -3101,8 +3101,8 @@
       var keepLauncher = hasKeepLauncher || !getSetting("closeLauncher");
       if (window._workshopPollInterval && !keepLauncher) {
         showConfirm(
-          "Download in progress",
-          "A workshop download is in progress. Keep the launcher open while you play?",
+          "正在下载",
+          "工坊下载仍在进行。游玩期间要保留启动器打开吗？",
           function () {
             try {
               if (exeName && exeUrl) {
@@ -3168,8 +3168,8 @@
             if (result === "cancelled") return;
             if (result === "invalid") {
               showMessage(
-                "Invalid Folder",
-                "The selected folder does not contain BlackOps3.exe."
+                "无效的文件夹",
+                "所选文件夹中不包含 BlackOps3.exe。"
               );
               return;
             }
@@ -3178,10 +3178,10 @@
               if (el) el.textContent = result;
             }
             showMessage(
-              "Game Path Updated",
-              "Game path set to:\n" +
+              "游戏路径已更新",
+              "游戏路径已设置为：\n" +
                 result +
-                "\n\nRestart BOIII for the change to take full effect."
+                "\n\n请重启 BOIII 以使更改完全生效。"
             );
           } catch (e) {
             clearInterval(poll);
@@ -3236,7 +3236,7 @@
     if (!binds.length) {
       var empty = document.createElement("div");
       empty.className = "bind-empty";
-      empty.textContent = "No custom binds saved.";
+      empty.textContent = "尚未保存自定义绑定。";
       bindList.appendChild(empty);
       return;
     }
@@ -3255,7 +3255,7 @@
         var edit = document.createElement("button");
         edit.type = "button";
         edit.className = "btn";
-        edit.textContent = "Edit";
+        edit.textContent = "编辑";
         edit.onclick = function () {
           bindKeyInput.value = bind.key;
           bindCommandInput.value = bind.command;
@@ -3264,15 +3264,15 @@
         var remove = document.createElement("button");
         remove.type = "button";
         remove.className = "btn btn-danger";
-        remove.textContent = "Remove";
+        remove.textContent = "移除";
         remove.onclick = function () {
           try {
             var ex = getExternal();
             if (ex && ex.removeBind && ex.removeBind(bind.key) === "ok")
               loadBinds();
-            else showMessage("Binds", "Could not remove this bind.");
+            else showMessage("按键绑定", "无法移除此绑定。");
           } catch (e) {
-            showMessage("Binds", "Could not remove this bind.");
+            showMessage("按键绑定", "无法移除此绑定。");
           }
         };
         actions.appendChild(edit);
@@ -3289,7 +3289,7 @@
     var key = (bindKeyInput.value || "").replace(/^\s+|\s+$/g, "");
     var command = (bindCommandInput.value || "").replace(/^\s+|\s+$/g, "");
     if (!key || !command) {
-      showMessage("Binds", "Enter both a key and a command.");
+      showMessage("按键绑定", "请输入按键和命令。");
       return;
     }
     try {
@@ -3297,27 +3297,27 @@
       var result = ex && ex.saveBind ? ex.saveBind(key, command) : "error";
       if (result === "invalid_key") {
         showMessage(
-          "Binds",
-          "The key must not contain spaces, quotes, or semicolons."
+          "按键绑定",
+          "按键不能包含空格、引号或分号。"
         );
         return;
       }
       if (result === "invalid_command") {
         showMessage(
-          "Binds",
-          "The command must not contain quotes or line breaks."
+          "按键绑定",
+          "命令不能包含引号或换行。"
         );
         return;
       }
       if (result !== "ok") {
-        showMessage("Binds", "Could not save the binds file.");
+        showMessage("按键绑定", "无法保存绑定文件。");
         return;
       }
       bindKeyInput.value = "";
       bindCommandInput.value = "";
       loadBinds();
     } catch (e) {
-      showMessage("Binds", "Could not save the binds file.");
+      showMessage("按键绑定", "无法保存绑定文件。");
     }
   }
 
@@ -3335,25 +3335,25 @@
   function runDiagnostics() {
     if (!diagnosticsResults) return;
     diagnosticsResults.innerHTML =
-      '<div class="diagnostics-empty">Checking installation...</div>';
+      '<div class="diagnostics-empty">正在检查安装...</div>';
     if (diagnosticsRunBtn) {
       diagnosticsRunBtn.disabled = true;
-      diagnosticsRunBtn.textContent = "Checking...";
+      diagnosticsRunBtn.textContent = "检查中...";
     }
-    if (diagnosticsState) diagnosticsState.textContent = "Running";
+    if (diagnosticsState) diagnosticsState.textContent = "运行中";
     window.setTimeout(function () {
       try {
         var ex = getExternal();
-        if (!ex) throw new Error("Native launcher bridge is unavailable");
+        if (!ex) throw new Error("启动器原生桥接不可用");
         var report = JSON.parse(ex.runDiagnostics() || "{}");
         diagnosticsResults.innerHTML = "";
         var paths = document.createElement("div");
         paths.className = "diagnostics-paths";
         paths.textContent =
-          "Game: " +
-          (report.gamePath || "Unknown") +
-          " | Data: " +
-          (report.appDataPath || "Unknown");
+          "游戏：" +
+          (report.gamePath || "未知") +
+          " | 数据：" +
+          (report.appDataPath || "未知");
         diagnosticsResults.appendChild(paths);
         var checks = report.checks || [];
         var summary = [];
@@ -3361,12 +3361,12 @@
           var check = checks[di];
           summary.push(
             (check.status === "ok"
-              ? "PASS"
+              ? "通过"
               : check.status === "error"
-                ? "ERROR"
-                : "WARNING") +
+                ? "错误"
+                : "警告") +
               "  " +
-              (check.name || "Check") +
+              (check.name || "检查项") +
               "\n" +
               (check.details || "")
           );
@@ -3375,11 +3375,11 @@
           var marker = document.createElement("span");
           marker.className = "diagnostic-marker";
           marker.textContent =
-            check.status === "ok" ? "OK" : check.status === "error" ? "!" : "?";
+            check.status === "ok" ? "正常" : check.status === "error" ? "!" : "?";
           var text = document.createElement("div");
           var name = document.createElement("div");
           name.className = "diagnostic-name";
-          name.textContent = check.name || "Check";
+          name.textContent = check.name || "检查项";
           var details = document.createElement("div");
           details.className = "diagnostic-details";
           details.textContent = check.details || "";
@@ -3391,26 +3391,26 @@
         }
         if (!checks.length)
           diagnosticsResults.innerHTML =
-            '<div class="diagnostics-empty">No diagnostic results were returned.</div>';
-        if (diagnosticsState) diagnosticsState.textContent = "Complete";
+            '<div class="diagnostics-empty">未返回任何诊断结果。</div>';
+        if (diagnosticsState) diagnosticsState.textContent = "已完成";
         showMessage(
-          "Diagnostics Results",
+          "诊断结果",
           summary.length
             ? summary.join("\n\n")
-            : "No diagnostic results were returned."
+            : "未返回任何诊断结果。"
         );
       } catch (e) {
         diagnosticsResults.innerHTML =
-          '<div class="diagnostics-empty">Diagnostics could not run.</div>';
-        if (diagnosticsState) diagnosticsState.textContent = "Failed";
+          '<div class="diagnostics-empty">无法运行诊断。</div>';
+        if (diagnosticsState) diagnosticsState.textContent = "失败";
         showMessage(
-          "Diagnostics",
-          "The launcher could not run diagnostics. Make sure the executable and launcher data are from the same build."
+          "诊断",
+          "启动器无法运行诊断。请确认程序与启动器数据来自同一构建版本。"
         );
       } finally {
         if (diagnosticsRunBtn) {
           diagnosticsRunBtn.disabled = false;
-          diagnosticsRunBtn.textContent = "Run Diagnostics";
+          diagnosticsRunBtn.textContent = "运行诊断";
         }
       }
     }, 0);
@@ -3426,18 +3426,18 @@
       try {
         if (getExternal().repairWorkshopFolders() === "ok") {
           showMessage(
-            "Diagnostics",
-            "Workshop and profile folders were repaired."
+            "诊断",
+            "工坊与存档文件夹已修复。"
           );
           runDiagnostics();
         } else {
           showMessage(
-            "Diagnostics",
-            "Some folders could not be created. Check folder permissions."
+            "诊断",
+            "部分文件夹无法创建，请检查文件夹权限。"
           );
         }
       } catch (e) {
-        showMessage("Diagnostics", "Workshop folders could not be repaired.");
+        showMessage("诊断", "无法修复工坊文件夹。");
       }
     };
   }
@@ -3456,33 +3456,33 @@
   if (diagnosticsClearProfileBtn) {
     diagnosticsClearProfileBtn.onclick = function () {
       showConfirm(
-        "Clear Profile Data",
-        "Delete boiii_players? This removes saves, settings, and custom binds. A backup is saved first, so you can restore it from Profile Backups.",
+        "清除存档数据",
+        "删除 boiii_players 吗？这会移除存档、设置与自定义绑定。操作前会先保存备份，可从「存档备份」中还原。",
         function () {
           try {
             var result = getExternal().clearProfileData();
             if (result === "game_running")
               showMessage(
-                "Clear Profile Data",
-                "Close the game before clearing profile data."
+                "清除存档数据",
+                "请先关闭游戏，再清除存档数据。"
               );
             else if (result === "ok") {
               loadBinds();
               loadProfileBackups();
               showMessage(
-                "Clear Profile Data",
-                "Profile data was removed. New defaults will be created on next launch."
+                "清除存档数据",
+                "存档数据已移除，下次启动时会创建新的默认存档。"
               );
               runDiagnostics();
             } else
               showMessage(
-                "Clear Profile Data",
-                "Profile data could not be removed."
+                "清除存档数据",
+                "无法移除存档数据。"
               );
           } catch (e) {
             showMessage(
-              "Clear Profile Data",
-              "Profile data could not be removed."
+              "清除存档数据",
+              "无法移除存档数据。"
             );
           }
         }
@@ -3509,31 +3509,31 @@
   function checkStorage() {
     if (!storageResults) return;
     storageResults.innerHTML =
-      '<div class="diagnostics-empty">Checking storage...</div>';
+      '<div class="diagnostics-empty">正在检查存储...</div>';
     window.setTimeout(function () {
       try {
         var usage = JSON.parse(getExternal().getStorageUsage() || "{}");
         storageResults.innerHTML = "";
         addStorageRow(
           storageResults,
-          "Crash reports",
+          "崩溃报告",
           usage.crashCount +
-            " files, " +
+            " 个文件，" +
             usage.crashSize +
             " (" +
             usage.oldCrashCount +
-            " older than 7 days, " +
+            " 早于 7 天的，" +
             usage.oldCrashSize +
             ")"
         );
-        addStorageRow(storageResults, "Logs", usage.logsSize);
-        addStorageRow(storageResults, "Profile backups", usage.backupsSize);
+        addStorageRow(storageResults, "日志", usage.logsSize);
+        addStorageRow(storageResults, "存档备份", usage.backupsSize);
         var items = usage.items || [];
         for (var si = 0; si < items.length; si++)
           addStorageRow(storageResults, items[si].name, items[si].size);
       } catch (e) {
         storageResults.innerHTML =
-          '<div class="diagnostics-empty">Storage could not be checked.</div>';
+          '<div class="diagnostics-empty">无法检查存储。</div>';
       }
     }, 0);
   }
@@ -3545,8 +3545,8 @@
   if (storageCleanBtn) {
     storageCleanBtn.onclick = function () {
       showConfirm(
-        "Delete Crash Reports",
-        "Delete crash reports older than 7 days? Recent ones are kept in case you still need to send them.",
+        "删除崩溃报告",
+        "删除早于 7 天的崩溃报告？较新的报告会保留，以备你仍需提交。",
         function () {
           try {
             var parts = (getExternal().deleteOldCrashReports() || "0").split(
@@ -3554,24 +3554,24 @@
             );
             var count = parseInt(parts[0], 10) || 0;
             showMessage(
-              "Delete Crash Reports",
+              "删除崩溃报告",
               count
-                ? "Deleted " +
+                ? "已删除 " +
                     count +
-                    " crash reports, freeing " +
+                    " 个崩溃报告，释放 " +
                     parts.slice(1).join(" ") +
                     "."
-                : "There were no crash reports older than 7 days."
+                : "没有早于 7 天的崩溃报告。"
             );
             checkStorage();
           } catch (e) {
             showMessage(
-              "Delete Crash Reports",
-              "Crash reports could not be deleted."
+              "删除崩溃报告",
+              "无法删除崩溃报告。"
             );
           }
         },
-        "Delete"
+        "删除"
       );
     };
   }
@@ -3586,21 +3586,21 @@
     profileBackupList.innerHTML = "";
     if (!backups.length) {
       profileBackupList.innerHTML =
-        '<div class="diagnostics-empty">No backups yet.</div>';
+        '<div class="diagnostics-empty">暂无备份。</div>';
       return;
     }
     for (var bi = 0; bi < backups.length; bi++) {
       var restoreBtn = document.createElement("button");
       restoreBtn.type = "button";
       restoreBtn.className = "btn";
-      restoreBtn.textContent = "Restore";
+      restoreBtn.textContent = "还原";
       restoreBtn.onclick = (function (file) {
         return function () {
           showConfirm(
-            "Restore Profile",
-            "Replace boiii_players with " +
+            "还原存档",
+            "用 " +
               file +
-              "? Your current profile is backed up first.",
+              " 替换 boiii_players？当前存档会先备份。",
             function () {
               var result = "error";
               try {
@@ -3608,20 +3608,20 @@
               } catch (e) {}
               if (result === "game_running")
                 showMessage(
-                  "Restore Profile",
-                  "Close the game before restoring a profile."
+                  "还原存档",
+                  "请先关闭游戏，再还原存档。"
                 );
               else if (result === "ok") {
                 loadBinds();
-                showMessage("Restore Profile", "Profile restored.");
+                showMessage("还原存档", "存档已还原。");
               } else
                 showMessage(
-                  "Restore Profile",
-                  "The profile could not be restored from this backup."
+                  "还原存档",
+                  "无法从此备份还原存档。"
                 );
               loadProfileBackups();
             },
-            "Restore"
+            "还原"
           );
         };
       })(backups[bi].file);
@@ -3642,10 +3642,10 @@
         file = getExternal().backUpProfile();
       } catch (e) {}
       showMessage(
-        "Back Up Profile",
+        "备份存档",
         file
-          ? "Profile backed up to " + file + "."
-          : "There is no profile data to back up yet."
+          ? "存档已备份到 " + file + "."
+          : "暂无可备份的存档数据。"
       );
       loadProfileBackups();
     };
@@ -4042,12 +4042,12 @@
           var result = ex.applyGraphicsPreset(presetSelect.value);
           if (result === "ok") {
             showMessage(
-              "Preset Applied",
-              "Graphics preset applied successfully. Restart the game for changes to take effect."
+              "预设已应用",
+              "画面预设已应用。请重启游戏使更改生效。"
             );
             loadGameSettings();
           } else {
-            showMessage("Error", "Failed to apply preset: " + result);
+            showMessage("错误", "应用预设失败：" + result);
           }
         }
       } catch (e) {}
@@ -4247,8 +4247,8 @@
   if (resetBtn) {
     resetBtn.onclick = function () {
       showConfirm(
-        "Reset Settings",
-        "Are you sure you want to reset all settings to defaults? This cannot be undone.",
+        "重置设置",
+        "确定要将所有设置恢复为默认值吗？此操作无法撤销。",
         function () {
           try {
             var ex = getExternal();
@@ -4283,8 +4283,8 @@
           if (netPasswordInput) netPasswordInput.value = "";
           loadGameSettings();
           showMessage(
-            "Settings Reset",
-            "All settings have been reset to defaults. Restart the game for changes to take effect."
+            "设置已重置",
+            "所有设置已恢复为默认值。请重启游戏使更改生效。"
           );
         }
       );
@@ -4295,8 +4295,8 @@
   if (assetPoolsResetBtn) {
     assetPoolsResetBtn.onclick = function () {
       showConfirm(
-        "Reset Asset Pools",
-        "Reset all asset pool sizes to their default values?",
+        "重置资源池",
+        "确定将所有资源池大小恢复为默认值吗？",
         function () {
           try {
             var ex = getExternal();
@@ -4312,8 +4312,8 @@
             }
           } catch (e) {}
           showMessage(
-            "Asset Pools Reset",
-            "All asset pool sizes have been reset to defaults. Restart the game for changes to take effect."
+            "资源池已重置",
+            "所有资源池大小已恢复为默认值。请重启游戏使更改生效。"
           );
         }
       );
@@ -4347,7 +4347,7 @@
       var codeEl = document.getElementById("friendIdentityCode");
       var copyBtn = document.getElementById("friendCodeCopyBtn");
       if (nameEl && identity.name) nameEl.textContent = identity.name;
-      if (codeEl) codeEl.textContent = code || "Unavailable";
+      if (codeEl) codeEl.textContent = code || "不可用";
       if (copyBtn) {
         copyBtn.disabled = !code;
         copyBtn.setAttribute("data-code", code);
@@ -4380,12 +4380,12 @@
     if (countEl)
       countEl.textContent =
         _friendsData.length +
-        " friend" +
-        (_friendsData.length !== 1 ? "s" : "");
+        " 位好友" +
+        "";
 
     if (_friendsData.length === 0) {
       list.innerHTML =
-        '<div class="friends-empty"><div class="friends-empty-icon">&#128100;</div><div class="friends-empty-text">No friends added yet</div></div>';
+        '<div class="friends-empty"><div class="friends-empty-icon">&#128100;</div><div class="friends-empty-text">尚未添加好友</div></div>';
       return;
     }
 
@@ -4393,7 +4393,7 @@
     for (var i = 0; i < _friendsData.length; i++) {
       var f = _friendsData[i];
       var sid = f.steam_id !== undefined ? String(f.steam_id) : "";
-      var nm = f.name || "Unknown";
+      var nm = f.name || "未知";
       html += '<div class="friend-item" data-steamid="' + sid + '">';
       html += '<div class="friend-icon">&#128100;</div>';
       html += '<div class="friend-info">';
@@ -4406,7 +4406,7 @@
       html +=
         '<button type="button" class="friend-remove-btn" data-remove-sid="' +
         sid +
-        '" title="Remove">&times;</button>';
+        '" title="移除">&times;</button>';
       html += "</div>";
     }
     list.innerHTML = html;
@@ -4444,13 +4444,13 @@
 
       if (!name || !sid) {
         showMessage(
-          "Add Friend",
-          "Please enter both a display name and a BOIII Friend Code."
+          "添加好友",
+          "请输入显示名称和 BOIII 好友码。"
         );
         return;
       }
       if (!/^\d{5,20}$/.test(sid)) {
-        showMessage("Add Friend", "BOIII Friend Code must be a numeric value.");
+        showMessage("添加好友", "BOIII 好友码必须为数字。");
         return;
       }
 
@@ -4460,20 +4460,20 @@
           var result = ex.addFriend(sid, name);
           if (result === "duplicate") {
             showMessage(
-              "Add Friend",
-              "This BOIII Friend Code is already in your friends list."
+              "添加好友",
+              "该 BOIII 好友码已在你的好友列表中。"
             );
             return;
           } else if (result === "error") {
             showMessage(
-              "Add Friend",
-              "Failed to add friend. Please check the inputs."
+              "添加好友",
+              "添加好友失败，请检查输入内容。"
             );
             return;
           }
         }
       } catch (e) {
-        showMessage("Add Friend", "An error occurred while adding the friend.");
+        showMessage("添加好友", "添加好友时发生错误。");
         return;
       }
 
@@ -4573,8 +4573,8 @@
 
   function getLatestLabel() {
     return _latestVersionTag
-      ? _latestVersionTag + " (Latest)"
-      : "Latest (Auto-update)";
+      ? _latestVersionTag + "（最新）"
+      : "最新版（自动更新）";
   }
 
   if (versionOptions) {
@@ -4612,7 +4612,7 @@
       _selectedVersion = versionTagFromStored(sv);
 
       var initialLabel = getLatestLabel();
-      if (_selectedVersion === "beta") initialLabel = "Beta (Experimental)";
+      if (_selectedVersion === "beta") initialLabel = "测试版（实验性）";
       else if (_selectedVersion !== "latest") initialLabel = _selectedVersion;
       selectVersion(_selectedVersion, initialLabel);
     }
@@ -4666,7 +4666,7 @@
           }
           // After loading all versions, ensure UI reflects saved selection
           var label = getLatestLabel();
-          if (_selectedVersion === "beta") label = "Beta (Experimental)";
+          if (_selectedVersion === "beta") label = "测试版（实验性）";
           else if (_selectedVersion !== "latest") label = _selectedVersion;
           selectVersion(_selectedVersion, label);
         } catch (e) {
@@ -4685,7 +4685,7 @@
     url: "https://r2.ezz.lol/boiii/beta/boiii.exe",
     name: "versions/boiii-beta.exe",
   };
-  addVersionOption("beta", "Beta (Experimental)", true);
+  addVersionOption("beta", "测试版（实验性）", true);
 
   fetchReleases();
 

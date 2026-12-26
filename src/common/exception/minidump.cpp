@@ -36,10 +36,9 @@ HANDLE write_dump_to_temp_file(const LPEXCEPTION_POINTERS exceptioninfo) {
   if (!MiniDumpWriteDump(GetCurrentProcess(), GetCurrentProcessId(),
                          file_handle, OUTPUT_MINIDUMP_TYPE,
                          &minidump_exception_info, nullptr, nullptr)) {
-    MessageBoxA(nullptr,
-                "There was an error creating the minidump! Hit OK to close the "
-                "program.",
-                "Minidump Error", MB_OK | MB_ICONERROR);
+    MessageBoxW(nullptr,
+                L"\u521b\u5efa\u5d29\u6e83\u8f6c\u50a8\u65f6\u51fa\u9519\uff01\u70b9\u51fb\u300c\u786e\u5b9a\u300d\u5173\u95ed\u7a0b\u5e8f\u3002",
+                L"\u5d29\u6e83\u8f6c\u50a8\u9519\u8bef", MB_OK | MB_ICONERROR);
     TerminateProcess(GetCurrentProcess(), 123);
   }
 

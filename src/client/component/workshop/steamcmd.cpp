@@ -256,7 +256,7 @@ bool ensure_installed(
         std::filesystem::exists(dir / "steamcmd_linux.tar.gz", ec)) {
       return true;
     }
-    status("Downloading SteamCMD...");
+    status("\346\255\243\345\234\250\344\270\213\350\275\275 SteamCMD...");
     const std::optional<std::string> tarball = utils::http::get_data(
         "https://steamcdn-a.akamaihd.net/client/installer/"
         "steamcmd_linux.tar.gz",
@@ -264,7 +264,7 @@ bool ensure_installed(
     if (!tarball || tarball->empty() ||
         !utils::io::write_file((dir / "steamcmd_linux.tar.gz").string(),
                                *tarball, false)) {
-      error = "Could not download SteamCMD. Check your internet connection.";
+      error = "\346\227\240\346\263\225\344\270\213\350\275\275 SteamCMD\357\274\214\350\257\267\346\243\200\346\237\245\347\275\221\347\273\234\350\277\236\346\216\245\343\200\202";
       return false;
     }
     return true;
@@ -272,12 +272,12 @@ bool ensure_installed(
 
   const std::filesystem::path exe = dir / "steamcmd.exe";
   if (!std::filesystem::exists(exe, ec)) {
-    status("Downloading SteamCMD...");
+    status("\346\255\243\345\234\250\344\270\213\350\275\275 SteamCMD...");
     const std::optional<std::string> zip = utils::http::get_data(
         "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip", {}, {},
         3);
     if (!zip || zip->empty()) {
-      error = "Could not download SteamCMD. Check your internet connection.";
+      error = "\346\227\240\346\263\225\344\270\213\350\275\275 SteamCMD\357\274\214\350\257\267\346\243\200\346\237\245\347\275\221\347\273\234\350\277\236\346\216\245\343\200\202";
       return false;
     }
     try {
@@ -287,20 +287,19 @@ bool ensure_installed(
     } catch (const std::exception &) {
     }
     if (!std::filesystem::exists(exe, ec)) {
-      error = "SteamCMD could not be extracted.";
+      error = "\346\227\240\346\263\225\350\247\243\345\216\213 SteamCMD\343\200\202";
       return false;
     }
   }
 
   if (size_on_disk(exe) < MIN_UPDATED_EXE_SIZE) {
-    status("Updating SteamCMD (first run)...");
+    status("\346\255\243\345\234\250\346\233\264\346\226\260 SteamCMD\357\274\210\351\246\226\346\254\241\350\277\220\350\241\214\357\274\211...");
     process updater(dir, false);
     if (updater.start("+quit") && !updater.wait(std::chrono::minutes(3))) {
       updater.terminate();
     }
     if (size_on_disk(exe) < MIN_UPDATED_EXE_SIZE) {
-      error = "SteamCMD could not update itself. Check your internet "
-              "connection and try again.";
+      error = "SteamCMD \346\227\240\346\263\225\350\207\252\346\210\221\346\233\264\346\226\260\357\274\214\350\257\267\346\243\200\346\237\245\347\275\221\347\273\234\350\277\236\346\216\245\345\220\216\351\207\215\350\257\225\343\200\202";
       return false;
     }
   }
