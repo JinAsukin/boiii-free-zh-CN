@@ -11,6 +11,7 @@
 > - 功能逻辑未改；协议沿用上游 **GPL-3.0**，源码即本仓库。
 > - 译文词表与应用脚本见 [`localization/`](localization/)。
 > - 注意：上游启动器有哈希校验自动更新，汉化版会被覆盖回英文；用 `-noupdate` 启动或在启动器设置里关闭「启动时检查更新」。
+> - 安装：Release 压缩包解压后双击 `一键安装.cmd`（自动装文件 + 关自动更新 + 备份原版 `*.en.bak`），脚本源码见 [`localization/installer/`](localization/installer/)。
 
 ---
 

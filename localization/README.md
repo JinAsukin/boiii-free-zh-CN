@@ -19,3 +19,13 @@
    - `MessageBoxA` 统一改为 `MessageBoxW`（`utils::string::utf8_to_wide` 或宽字面量）。
 
 > 汉化范围仅界面文案与字体渲染，不改任何游戏功能逻辑。协议：GPL-3.0（同上游）。
+
+## installer/ — 一键安装脚本（随 Release 压缩包分发）
+
+| 文件 | 内容 |
+|---|---|
+| `一键安装.cmd` | 双击入口（纯 ASCII）：调用系统 PowerShell 执行同目录 `install.ps1` |
+| `install.ps1` | UTF-8 BOM 脚本：自动定位游戏目录 → 复制 `boiii.exe` 与 `launcher/main.html`、`main.js` → 原版备份为 `*.en.bak` → 合并写入 `boiii_players\properties.json` 关闭 `autoUpdate` → 自检 |
+
+使用前提：解压后应与 `boiii.exe`、`launcher\` 位于同一目录（即 Release 压缩包的结构）。
+脚本可重复运行；若对方机器尚未下载过启动器数据，会提示先启动一次 `boiii.exe` 再运行。
